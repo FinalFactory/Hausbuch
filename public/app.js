@@ -132,7 +132,7 @@
 
     if ('caches' in window) {
       try {
-        const cache = await caches.open('hausbuch-media-v1');
+        const cache = await caches.open('hausbuch-media-v2');
         await Promise.all(
           mediaUrls.map(async (url) => {
             try {

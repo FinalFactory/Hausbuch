@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="public/icon.png" alt="Hausbuch Icon" width="128" height="128" />
+</p>
+
 # Hausbuch (Framework)
 
 Ein ruhiges, deutschsprachiges, komplett offline-fähiges Web-Handbuch für Schritt-für-Schritt-Anleitungen und eine Notfallkette – ohne Login, direkt aus Markdown-Dateien & YAML gespeist und per Docker + Git-Webhook in ~1 Sekunde aktualisierbar.

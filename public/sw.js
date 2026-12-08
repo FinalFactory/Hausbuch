@@ -1,8 +1,17 @@
-const SHELL_CACHE = 'hausbuch-shell-v1';
-const DATA_CACHE = 'hausbuch-data-v1';
-const MEDIA_CACHE = 'hausbuch-media-v1';
+const SHELL_CACHE = 'hausbuch-shell-v2';
+const DATA_CACHE = 'hausbuch-data-v2';
+const MEDIA_CACHE = 'hausbuch-media-v2';
 
-const APP_SHELL = ['/', '/index.html', '/styles.css', '/app.js', '/favicon.svg', '/manifest.json'];
+const APP_SHELL = [
+  '/',
+  '/index.html',
+  '/styles.css',
+  '/app.js',
+  '/favicon.svg',
+  '/icon.png',
+  '/apple-touch-icon.png',
+  '/manifest.json',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

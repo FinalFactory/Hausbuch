@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#27705E"/>
+      <stop offset="55%" stop-color="#1D5748"/>
+      <stop offset="100%" stop-color="#133D33"/>
+    </linearGradient>
+    <radialGradient id="topGlow" cx="28%" cy="18%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.17"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pageLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF9"/>
+      <stop offset="100%" stop-color="#F2EFE8"/>
+    </linearGradient>
+    <linearGradient id="pageRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8F5EE"/>
+      <stop offset="100%" stop-color="#EAE4D8"/>
+    </linearGradient>
+    <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E86250"/>
+      <stop offset="100%" stop-color="#C6362B"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="145%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#0A211B" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Full-bleed rich forest green backdrop (clean in square, squircle, and circle crops) -->
+  <rect width="512" height="512" fill="url(#bgGrad)"/>
+  <rect width="512" height="512" fill="url(#topGlow)"/>
+
+  <!-- Main emblem centered with generous safe-zone margin for circular & squircle icons -->
+  <g filter="url(#softShadow)">
+    <!-- Pitched House Roof -->
+    <path
+      d="M 98 224 L 244 100 Q 256 90 268 100 L 414 224"
+      fill="none"
+      stroke="#FAF8F3"
+      stroke-width="30"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <!-- Book Cover / Pages Base Rim -->
+    <path
+      d="M 122 246
+         Q 188 226 256 254
+         Q 324 226 390 246
+         Q 402 250 402 263
+         L 402 374
+         Q 402 386 389 383
+         Q 322 365 256 390
+         Q 190 365 123 383
+         Q 110 386 110 374
+         L 110 263
+         Q 110 250 122 246 Z"
+      fill="#3F7F6C"
+      transform="translate(0, 12)"
+    />
+
+    <!-- Warm Coral-Red Bookmark Ribbon emerging crisply from under the right page -->
+    <path
+      d="M 326 364 L 360 364 L 360 428 L 343 414 L 326 428 Z"
+      fill="url(#ribbonGrad)"
+    />
+
+    <!-- Left Page -->
+    <path
+      d="M 126 238
+         Q 190 219 256 248
+         L 256 382
+         Q 190 355 126 372
+         Q 116 375 116 364
+         L 116 251
+         Q 116 241 126 238 Z"
+      fill="url(#pageLeft)"
+    />
+
+    <!-- Right Page -->
+    <path
+      d="M 386 238
+         Q 322 219 256 248
+         L 256 382
+         Q 322 355 386 372
+         Q 396 375 396 364
+         L 396 251
+         Q 396 241 386 238 Z"
+      fill="url(#pageRight)"
+    />
+
+    <!-- Center Book Spine -->
+    <line x1="256" y1="248" x2="256" y2="382" stroke="#D3CBBF" stroke-width="3.5" stroke-linecap="round"/>
+
+    <!-- Left page: step-by-step checklist items -->
+    <g>
+      <circle cx="150" cy="279" r="9" fill="#1F5C4D"/>
+      <path d="M 146 279.2 L 149.1 282.3 L 154.5 276.2" fill="none" stroke="#FAF8F3" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="170" y1="279" x2="232" y2="283" stroke="#28705D" stroke-width="9.5" stroke-linecap="round"/>
+
+      <circle cx="150" cy="312" r="6.5" fill="#77BFA5"/>
+      <line x1="170" y1="312" x2="226" y2="316" stroke="#85C7AE" stroke-width="9.5" stroke-linecap="round"/>
+
+      <circle cx="150" cy="344" r="6.5" fill="#A5D8C5"/>
+      <line x1="170" y1="344" x2="212" y2="347" stroke="#ABD8C7" stroke-width="9.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- Right page: crisp screenshot thumbnail + caption lines -->
+    <g>
+      <rect x="278" y="268" width="94" height="58" rx="11" fill="#DDEFE8" stroke="#96CEBA" stroke-width="3"/>
+      <circle cx="301" cy="288" r="7" fill="#27705E"/>
+      <path d="M 288 318 L 311 296 L 327 310 L 342 297 L 362 318 Z" fill="#3C8D77" opacity="0.9"/>
+      <line x1="281" y1="346" x2="365" y2="342" stroke="#85C7AE" stroke-width="9" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

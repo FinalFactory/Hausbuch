@@ -1,6 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" rx="16" fill="#1F5C4D"/>
-  <path d="M14 31L32 15L50 31" fill="none" stroke="#FAF9F6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M20 28V47C20 48.65 21.35 50 23 50H41C42.65 50 44 48.65 44 47V28" fill="none" stroke="#FAF9F6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M27 36H37M27 42H34" stroke="#A7DFC8" stroke-width="3.5" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#27705E"/>
+      <stop offset="100%" stop-color="#133D33"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <path d="M 12 28 L 32 12 L 52 28" fill="none" stroke="#FAF8F3" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 41 44 L 46 44 L 46 54 L 43.5 51.8 L 41 54 Z" fill="#E05543"/>
+  <path d="M 16 31 Q 24 28.5 32 32 Q 40 28.5 48 31 L 48 47 Q 40 44.5 32 48 Q 24 44.5 16 47 Z" fill="#FAF8F3"/>
+  <line x1="32" y1="32" x2="32" y2="48" stroke="#D3CBBF" stroke-width="1.4"/>
+  <line x1="20" y1="36.5" x2="28" y2="37" stroke="#27705E" stroke-width="2" stroke-linecap="round"/>
+  <line x1="20" y1="41.5" x2="27" y2="42" stroke="#85C7AE" stroke-width="2" stroke-linecap="round"/>
+  <rect x="35.5" y="34.5" width="9" height="6.5" rx="1.5" fill="#BFE2D5"/>
 </svg>
