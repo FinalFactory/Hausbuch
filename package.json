@@ -1,0 +1,21 @@
+{
+  "name": "hausbuch",
+  "version": "1.0.0",
+  "description": "Privates Schritt-für-Schritt-Handbuch & Notfallkette für Zuhause",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "gray-matter": "^4.0.3",
+    "js-yaml": "^4.1.0",
+    "marked": "^15.0.7",
+    "multer": "^2.0.0",
+    "sanitize-html": "^2.14.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

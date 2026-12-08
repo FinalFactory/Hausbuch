@@ -1,0 +1,7 @@
+node_modules/
+content/
+repo-sync/
+.env
+.DS_Store
+Thumbs.db
+*.log

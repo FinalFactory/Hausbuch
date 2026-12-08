@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1F5C4D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Hausbuch" />
+  <title>Hausbuch – Anleitungen &amp; Notfallkette</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#/" class="brand" aria-label="Hausbuch Startseite">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+              <path d="M5 15.5L16 6L27 15.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9 13.5V25C9 25.83 9.67 26.5 10.5 26.5H21.5C22.33 26.5 23 25.83 23 25V13.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M13 18.5H19M13 22H17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>Hausbuch</strong>
+            <span>Schritt-für-Schritt für Zuhause</span>
+          </span>
+        </a>
+
+        <nav class="header-actions" aria-label="Hauptnavigation">
+          <a href="#/" class="nav-link" data-nav="home">Anleitungen</a>
+          <a href="#/notfall" class="btn-emergency-nav" data-nav="notfall">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Notfallkette</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <div id="offline-banner" class="offline-banner hidden" role="status" aria-live="polite">
+      <div class="container offline-banner-inner">
+        <span class="offline-dot" aria-hidden="true"></span>
+        <span id="offline-banner-text">Offline-Modus aktiv – alle gespeicherten Anleitungen &amp; Bilder sind verfügbar.</span>
+      </div>
+    </div>
+
+    <main id="app-main" class="container main-content" tabindex="-1">
+      <div class="loading-state">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Hausbuch wird geladen …</p>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-status">
+          <span id="sync-status-pill" class="sync-pill">
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span id="sync-status-text">Offline-Speicher wird vorbereitet …</span>
+          </span>
+          <button type="button" id="btn-sync-now" class="footer-link-btn" title="Alle Anleitungen und Bilder jetzt für den Offline-Notfall neu speichern">
+            Jetzt aktualisieren
+          </button>
+        </div>
+
+        <div class="footer-manage">
+          <button type="button" id="btn-toggle-manage" class="footer-manage-btn" aria-pressed="false">
+            ✏️ Bearbeiten-Modus: Aus
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Bild-Vergrößerung (Lightbox) -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Vergrößerte Bildansicht">
+    <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Schließen">✕</button>
+    <div class="lightbox-content">
+      <img id="lightbox-img" src="" alt="" />
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <!-- Hinweis-Toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
