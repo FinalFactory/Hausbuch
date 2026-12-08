@@ -5,6 +5,7 @@ const path = require('path');
 
 const GIT_REPO_URL = (process.env.GIT_REPO_URL || '').trim();
 const GIT_BRANCH = (process.env.GIT_BRANCH || 'main').trim();
+const GIT_USERNAME = (process.env.GIT_USERNAME || 'x-access-token').trim();
 const GIT_TOKEN = (process.env.GIT_TOKEN || '').trim();
 const GIT_SYNC_DIR = path.resolve(process.env.GIT_SYNC_DIR || path.join(__dirname, '..', 'repo-sync'));
 const GIT_CONTENT_SUBPATH = (process.env.GIT_CONTENT_SUBPATH || 'content').trim();
@@ -32,10 +33,11 @@ function getEffectiveContentDir(fallbackDir) {
 }
 
 function buildGitAuthArgs() {
-  if (!GIT_TOKEN) return [];
-  // Basic auth header with Gitea token (never written to .git/config or logs)
-  const encoded = Buffer.from(`git:${GIT_TOKEN}`, 'utf8').toString('base64');
-  return ['-c', `http.extraHeader=Authorization: Basic ${encoded}`];
+  const baseArgs = ['-c', `safe.directory=${GIT_SYNC_DIR}`, '-c', 'safe.directory=*'];
+  if (!GIT_TOKEN) return baseArgs;
+  // Basic auth header with Gitea/GitHub token (never written to .git/config or logs)
+  const encoded = Buffer.from(`${GIT_USERNAME}:${GIT_TOKEN}`, 'utf8').toString('base64');
+  return [...baseArgs, '-c', `http.extraHeader=Authorization: Basic ${encoded}`];
 }
 
 function runGit(args, cwd) {
@@ -67,6 +69,13 @@ function runGit(args, cwd) {
   });
 }
 
+function emptyDirectoryContents(dir) {
+  if (!fs.existsSync(dir)) return;
+  for (const entry of fs.readdirSync(dir)) {
+    fs.rmSync(path.join(dir, entry), { recursive: true, force: true });
+  }
+}
+
 async function performSyncOnce() {
   if (!isGitSyncEnabled()) {
     return { skipped: true, reason: 'GIT_REPO_URL nicht gesetzt' };
@@ -77,10 +86,9 @@ async function performSyncOnce() {
 
   try {
     if (!fs.existsSync(gitDirMarker)) {
-      fs.mkdirSync(path.dirname(GIT_SYNC_DIR), { recursive: true });
-      if (fs.existsSync(GIT_SYNC_DIR)) {
-        fs.rmSync(GIT_SYNC_DIR, { recursive: true, force: true });
-      }
+      // Never rmdir GIT_SYNC_DIR itself — in Docker/Unraid it is a mount point (rmdir throws EBUSY).
+      fs.mkdirSync(GIT_SYNC_DIR, { recursive: true });
+      emptyDirectoryContents(GIT_SYNC_DIR);
       await runGit(
         [
           'clone',
@@ -91,9 +99,9 @@ async function performSyncOnce() {
           '--single-branch',
           '--no-recurse-submodules',
           GIT_REPO_URL,
-          GIT_SYNC_DIR,
+          '.',
         ],
-        path.dirname(GIT_SYNC_DIR)
+        GIT_SYNC_DIR
       );
     } else {
       await runGit(['fetch', '--depth', '1', '--no-recurse-submodules', 'origin', GIT_BRANCH], GIT_SYNC_DIR);
