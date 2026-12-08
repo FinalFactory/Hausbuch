@@ -1,6 +1,6 @@
-const SHELL_CACHE = 'hausbuch-shell-v2';
-const DATA_CACHE = 'hausbuch-data-v2';
-const MEDIA_CACHE = 'hausbuch-media-v2';
+const SHELL_CACHE = 'hausbuch-shell-v3';
+const DATA_CACHE = 'hausbuch-data-v3';
+const MEDIA_CACHE = 'hausbuch-media-v3';
 
 const APP_SHELL = [
   '/',
@@ -81,7 +81,7 @@ async function networkFirst(request, cacheName, fallbackUrl) {
       const fallback = await caches.match(fallbackUrl);
       if (fallback) return fallback;
     }
-    return new Response(JSON.stringify({ error: 'Offline – keine zwischengespeicherten Daten gefunden.' }), {
+    return new Response(JSON.stringify({ error: 'Offline – no cached data available.' }), {
       status: 503,
       headers: { 'Content-Type': 'application/json; charset=utf-8' },
     });

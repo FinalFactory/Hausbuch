@@ -16,12 +16,43 @@ function resolveDefaultContentDir() {
   return path.resolve(localContent);
 }
 
+const APP_LANG = (process.env.APP_LANG || 'en').trim().toLowerCase().startsWith('de') ? 'de' : 'en';
+
 const FALLBACK_CONTENT_DIR = resolveDefaultContentDir();
 const CONTENT_DIR = gitSync.getEffectiveContentDir(FALLBACK_CONTENT_DIR);
-const GUIDES_DIR = path.join(CONTENT_DIR, 'anleitungen');
-const IMAGES_DIR = path.join(CONTENT_DIR, 'bilder');
-const EMERGENCY_FILE = path.join(CONTENT_DIR, 'notfallkette.yaml');
 const SEED_DIR = path.resolve(process.env.SEED_DIR || path.join(__dirname, '..', 'content-seed'));
+
+function getGuidesDirName() {
+  const deDir = path.join(CONTENT_DIR, 'anleitungen');
+  const enDir = path.join(CONTENT_DIR, 'guides');
+  if (fs.existsSync(deDir)) return 'anleitungen';
+  if (fs.existsSync(enDir)) return 'guides';
+  return APP_LANG === 'de' ? 'anleitungen' : 'guides';
+}
+
+function getGuidesDir() {
+  return path.join(CONTENT_DIR, getGuidesDirName());
+}
+
+function getImagesDirName() {
+  const deDir = path.join(CONTENT_DIR, 'bilder');
+  const enDir = path.join(CONTENT_DIR, 'images');
+  if (fs.existsSync(deDir)) return 'bilder';
+  if (fs.existsSync(enDir)) return 'images';
+  return APP_LANG === 'de' ? 'bilder' : 'images';
+}
+
+function getImagesDir() {
+  return path.join(CONTENT_DIR, getImagesDirName());
+}
+
+function getEmergencyFile() {
+  const deFile = path.join(CONTENT_DIR, 'notfallkette.yaml');
+  const enFile = path.join(CONTENT_DIR, 'emergency.yaml');
+  if (fs.existsSync(deFile)) return deFile;
+  if (fs.existsSync(enFile)) return enFile;
+  return APP_LANG === 'de' ? deFile : enFile;
+}
 
 const ALLOWED_IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg']);
 
@@ -41,9 +72,11 @@ function copyRecursiveSync(src, dest) {
 function ensureContentDirectories() {
   fs.mkdirSync(CONTENT_DIR, { recursive: true });
 
+  const guidesDir = getGuidesDir();
+  const emergencyFile = getEmergencyFile();
   const isEmpty =
-    !fs.existsSync(GUIDES_DIR) &&
-    !fs.existsSync(EMERGENCY_FILE) &&
+    !fs.existsSync(guidesDir) &&
+    !fs.existsSync(emergencyFile) &&
     fs.existsSync(SEED_DIR) &&
     process.env.SEED_EXAMPLE_CONTENT !== 'false';
 
@@ -51,8 +84,8 @@ function ensureContentDirectories() {
     copyRecursiveSync(SEED_DIR, CONTENT_DIR);
   }
 
-  fs.mkdirSync(GUIDES_DIR, { recursive: true });
-  fs.mkdirSync(IMAGES_DIR, { recursive: true });
+  fs.mkdirSync(getGuidesDir(), { recursive: true });
+  fs.mkdirSync(getImagesDir(), { recursive: true });
 }
 
 function slugify(input) {
@@ -85,14 +118,15 @@ function assertInside(baseDir, targetPath) {
 
 function resolveGuideFile(slug) {
   if (!isValidSlug(slug)) return null;
-  const folderPath = assertInside(GUIDES_DIR, path.join(GUIDES_DIR, slug));
+  const guidesDir = getGuidesDir();
+  const folderPath = assertInside(guidesDir, path.join(guidesDir, slug));
   const folderIndex = path.join(folderPath, 'index.md');
   if (fs.existsSync(folderIndex) && fs.statSync(folderIndex).isFile()) {
     return { type: 'folder', slug, dir: folderPath, filePath: folderIndex };
   }
-  const flatFile = assertInside(GUIDES_DIR, path.join(GUIDES_DIR, `${slug}.md`));
+  const flatFile = assertInside(guidesDir, path.join(guidesDir, `${slug}.md`));
   if (fs.existsSync(flatFile) && fs.statSync(flatFile).isFile()) {
-    return { type: 'flat', slug, dir: GUIDES_DIR, filePath: flatFile };
+    return { type: 'flat', slug, dir: guidesDir, filePath: flatFile };
   }
   return null;
 }
@@ -106,30 +140,35 @@ function rewriteRelativeImageUrl(href, slug, guideType) {
   if (trimmed.startsWith('../bilder/')) {
     return `/media/bilder/${encodeURIComponent(path.basename(trimmed))}`;
   }
+  if (trimmed.startsWith('../images/')) {
+    return `/media/images/${encodeURIComponent(path.basename(trimmed))}`;
+  }
   const cleanRel = trimmed.replace(/^\.\//, '');
   if (cleanRel.includes('..')) {
     return '';
   }
   const encodedParts = cleanRel.split('/').map((part) => encodeURIComponent(part)).join('/');
+  const guidesDirName = encodeURIComponent(getGuidesDirName());
   if (guideType === 'folder') {
-    return `/media/anleitungen/${encodeURIComponent(slug)}/${encodedParts}`;
+    return `/media/${guidesDirName}/${encodeURIComponent(slug)}/${encodedParts}`;
   }
-  return `/media/anleitungen/${encodedParts}`;
+  return `/media/${guidesDirName}/${encodedParts}`;
 }
 
 function preprocessCallouts(markdown) {
   const lines = String(markdown || '').split(/\r?\n/);
   const out = [];
+  const isDe = APP_LANG === 'de';
   const calloutMap = {
     TIPP: { cls: 'tipp', label: 'Tipp', icon: '💡' },
-    TIP: { cls: 'tipp', label: 'Tipp', icon: '💡' },
+    TIP: { cls: 'tipp', label: isDe ? 'Tipp' : 'Tip', icon: '💡' },
     HINWEIS: { cls: 'hinweis', label: 'Hinweis', icon: 'ℹ️' },
-    NOTE: { cls: 'hinweis', label: 'Hinweis', icon: 'ℹ️' },
+    NOTE: { cls: 'hinweis', label: isDe ? 'Hinweis' : 'Note', icon: 'ℹ️' },
     WICHTIG: { cls: 'wichtig', label: 'Wichtig', icon: '⚠️' },
-    IMPORTANT: { cls: 'wichtig', label: 'Wichtig', icon: '⚠️' },
+    IMPORTANT: { cls: 'wichtig', label: isDe ? 'Wichtig' : 'Important', icon: '⚠️' },
     ACHTUNG: { cls: 'achtung', label: 'Achtung', icon: '🚨' },
     WARNUNG: { cls: 'achtung', label: 'Warnung', icon: '🚨' },
-    WARNING: { cls: 'achtung', label: 'Achtung', icon: '🚨' },
+    WARNING: { cls: 'achtung', label: isDe ? 'Achtung' : 'Warning', icon: '🚨' },
   };
 
   let i = 0;
@@ -177,7 +216,9 @@ function renderMarkdownFragment(md, slug, guideType) {
     const resolved = rewriteRelativeImageUrl(href, slug, guideType);
     const alt = escapeHtml(text || 'Screenshot');
     const caption = title ? escapeHtml(title) : alt;
-    return `<figure class="guide-figure"><button type="button" class="guide-image-btn" data-lightbox-src="${escapeHtml(resolved)}" data-lightbox-caption="${caption}" aria-label="Bild vergrößern: ${alt}"><img src="${escapeHtml(resolved)}" alt="${alt}" loading="lazy" /><span class="zoom-badge">🔍 Vergrößern</span></button>${text ? `<figcaption>${alt}</figcaption>` : ''}</figure>`;
+    const zoomLabel = APP_LANG === 'de' ? 'Vergrößern' : 'Zoom';
+    const ariaPrefix = APP_LANG === 'de' ? 'Bild vergrößern' : 'Enlarge image';
+    return `<figure class="guide-figure"><button type="button" class="guide-image-btn" data-lightbox-src="${escapeHtml(resolved)}" data-lightbox-caption="${caption}" aria-label="${ariaPrefix}: ${alt}"><img src="${escapeHtml(resolved)}" alt="${alt}" loading="lazy" /><span class="zoom-badge">🔍 ${zoomLabel}</span></button>${text ? `<figcaption>${alt}</figcaption>` : ''}</figure>`;
   };
   renderer.link = function ({ href, title, tokens }) {
     const label = this.parser.parseInline(tokens);
@@ -248,7 +289,7 @@ function splitMarkdownIntoSteps(markdownBody) {
         steps.push(currentStep);
       }
       const rawTitle = h2Match[1].trim();
-      const cleanedTitle = rawTitle.replace(/^(?:Schritt\s+)?\d+[\.\:\-\)]\s*/i, '').trim() || rawTitle;
+      const cleanedTitle = rawTitle.replace(/^(?:(?:Schritt|Step)\s+)?\d+[\.\:\-\)]\s*/i, '').trim() || rawTitle;
       currentStep = {
         rawTitle,
         title: cleanedTitle,
@@ -293,7 +334,9 @@ function stripMarkdownForSearch(md) {
 
 function listGuideImages(slug) {
   if (!isValidSlug(slug)) return [];
-  const folderPath = assertInside(GUIDES_DIR, path.join(GUIDES_DIR, slug));
+  const guidesDir = getGuidesDir();
+  const guidesDirName = encodeURIComponent(getGuidesDirName());
+  const folderPath = assertInside(guidesDir, path.join(guidesDir, slug));
   if (!fs.existsSync(folderPath) || !fs.statSync(folderPath).isDirectory()) {
     return [];
   }
@@ -305,12 +348,12 @@ function listGuideImages(slug) {
       const stat = fs.statSync(fullPath);
       return {
         name,
-        url: `/media/anleitungen/${encodeURIComponent(slug)}/${encodeURIComponent(name)}`,
+        url: `/media/${guidesDirName}/${encodeURIComponent(slug)}/${encodeURIComponent(name)}`,
         size: stat.size,
         modified: stat.mtime.toISOString(),
       };
     })
-    .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+    .sort((a, b) => a.name.localeCompare(b.name, APP_LANG));
 }
 
 function normalizeFrontmatter(data, slug, body) {
@@ -323,24 +366,26 @@ function normalizeFrontmatter(data, slug, body) {
         .filter(Boolean);
 
   const fallbackSummary = stripMarkdownForSearch(body).slice(0, 140);
+  const defaultCategory = APP_LANG === 'de' ? 'Allgemein' : 'General';
+  const orderVal = data.reihenfolge ?? data.order;
 
   return {
     titel: String(data.titel || data.title || slug).trim(),
-    kategorie: String(data.kategorie || data.category || 'Allgemein').trim(),
+    kategorie: String(data.kategorie || data.category || defaultCategory).trim(),
     icon: String(data.icon || '📘').trim(),
     kurzbeschreibung: String(data.kurzbeschreibung || data.summary || fallbackSummary).trim(),
     dauer: String(data.dauer || data.duration || '').trim(),
-    schwierigkeit: String(data.schwierigkeit || '').trim(),
+    schwierigkeit: String(data.schwierigkeit || data.difficulty || '').trim(),
     stichworte,
     notfall: Boolean(data.notfall || data.emergency),
-    reihenfolge: Number.isFinite(Number(data.reihenfolge)) ? Number(data.reihenfolge) : 999,
-    vorschaubild: data.vorschaubild ? String(data.vorschaubild).trim() : '',
+    reihenfolge: Number.isFinite(Number(orderVal)) ? Number(orderVal) : 999,
+    vorschaubild: data.vorschaubild || data.cover ? String(data.vorschaubild || data.cover).trim() : '',
   };
 }
 
 function listGuides() {
   ensureContentDirectories();
-  const entries = fs.readdirSync(GUIDES_DIR, { withFileTypes: true });
+  const entries = fs.readdirSync(getGuidesDir(), { withFileTypes: true });
   const seen = new Set();
   const guides = [];
 
@@ -447,7 +492,8 @@ function saveGuide(requestedSlug, payload) {
   if (existing && existing.type === 'flat') {
     targetFile = existing.filePath;
   } else {
-    const folderPath = assertInside(GUIDES_DIR, path.join(GUIDES_DIR, slug));
+    const guidesDir = getGuidesDir();
+    const folderPath = assertInside(guidesDir, path.join(guidesDir, slug));
     fs.mkdirSync(folderPath, { recursive: true });
     targetFile = path.join(folderPath, 'index.md');
   }
@@ -459,19 +505,31 @@ function saveGuide(requestedSlug, payload) {
         .map((s) => s.trim())
         .filter(Boolean);
 
-  const cleanFm = {
-    titel,
-    kategorie: String(frontmatterInput.kategorie || 'Allgemein').trim() || 'Allgemein',
-    icon: String(frontmatterInput.icon || '📘').trim() || '📘',
-    kurzbeschreibung: String(frontmatterInput.kurzbeschreibung || '').trim(),
-    dauer: String(frontmatterInput.dauer || '').trim(),
-    schwierigkeit: String(frontmatterInput.schwierigkeit || '').trim(),
-    stichworte,
-    notfall: Boolean(frontmatterInput.notfall),
-  };
+  const defaultCategory = APP_LANG === 'de' ? 'Allgemein' : 'General';
+  const cleanFm = APP_LANG === 'de'
+    ? {
+        titel,
+        kategorie: String(frontmatterInput.kategorie || defaultCategory).trim() || defaultCategory,
+        icon: String(frontmatterInput.icon || '📘').trim() || '📘',
+        kurzbeschreibung: String(frontmatterInput.kurzbeschreibung || '').trim(),
+        dauer: String(frontmatterInput.dauer || '').trim(),
+        schwierigkeit: String(frontmatterInput.schwierigkeit || '').trim(),
+        stichworte,
+        notfall: Boolean(frontmatterInput.notfall),
+      }
+    : {
+        title: titel,
+        category: String(frontmatterInput.kategorie || defaultCategory).trim() || defaultCategory,
+        icon: String(frontmatterInput.icon || '📘').trim() || '📘',
+        summary: String(frontmatterInput.kurzbeschreibung || '').trim(),
+        duration: String(frontmatterInput.dauer || '').trim(),
+        difficulty: String(frontmatterInput.schwierigkeit || '').trim(),
+        tags: stichworte,
+        emergency: Boolean(frontmatterInput.notfall),
+      };
 
   if (Number.isFinite(Number(frontmatterInput.reihenfolge)) && Number(frontmatterInput.reihenfolge) !== 999) {
-    cleanFm.reihenfolge = Number(frontmatterInput.reihenfolge);
+    cleanFm[APP_LANG === 'de' ? 'reihenfolge' : 'order'] = Number(frontmatterInput.reihenfolge);
   }
 
   const yamlBlock = yaml.dump(cleanFm, {
@@ -507,7 +565,9 @@ function saveGuideImage(slug, originalName, buffer) {
     throw new Error('Nur Bilddateien (PNG, JPG, WEBP, GIF, SVG) sind erlaubt.');
   }
 
-  const folderPath = assertInside(GUIDES_DIR, path.join(GUIDES_DIR, slug));
+  const guidesDir = getGuidesDir();
+  const guidesDirName = encodeURIComponent(getGuidesDirName());
+  const folderPath = assertInside(guidesDir, path.join(guidesDir, slug));
   fs.mkdirSync(folderPath, { recursive: true });
 
   const baseRaw = path.basename(originalName || 'screenshot', ext);
@@ -522,10 +582,11 @@ function saveGuideImage(slug, originalName, buffer) {
   }
 
   fs.writeFileSync(targetPath, buffer);
+  const altPlaceholder = APP_LANG === 'de' ? 'Beschreibung hier ergänzen' : 'Add description here';
   return {
     name: fileName,
-    url: `/media/anleitungen/${encodeURIComponent(slug)}/${encodeURIComponent(fileName)}`,
-    markdown: `![Beschreibung hier ergänzen](${fileName})`,
+    url: `/media/${guidesDirName}/${encodeURIComponent(slug)}/${encodeURIComponent(fileName)}`,
+    markdown: `![${altPlaceholder}](${fileName})`,
   };
 }
 
@@ -539,47 +600,111 @@ function deleteGuideImage(slug, filename) {
   if (!ALLOWED_IMAGE_EXTS.has(ext)) {
     throw new Error('Ungültiger Dateiname.');
   }
-  const folderPath = assertInside(GUIDES_DIR, path.join(GUIDES_DIR, slug));
+  const guidesDir = getGuidesDir();
+  const folderPath = assertInside(guidesDir, path.join(guidesDir, slug));
   const targetPath = assertInside(folderPath, path.join(folderPath, safeName));
   if (!fs.existsSync(targetPath)) return false;
   fs.unlinkSync(targetPath);
   return true;
 }
 
+function normalizeEmergencyData(raw) {
+  const d = raw && typeof raw === 'object' ? raw : {};
+  const isDe = APP_LANG === 'de';
+  const rawHotlines = d.notrufe || d.hotlines || [];
+  const rawContacts = d.kontaktkette || d.contacts || [];
+  const rawScenarios = d.szenarien || d.scenarios || [];
+  const rawHouseData = d.hausdaten || d.house_data || d.houseData || [];
+
+  return {
+    titel: d.titel || d.title || (isDe ? 'Notfallkette & Wichtige Nummern' : 'Emergency Chain & Key Numbers'),
+    untertitel:
+      d.untertitel ||
+      d.subtitle ||
+      (isDe
+        ? 'Ruhe bewahren – hier steht Schritt für Schritt, wen du anrufen kannst.'
+        : 'Take a deep breath — tap any number below to call right away.'),
+    notrufe: Array.isArray(rawHotlines)
+      ? rawHotlines.map((item) => ({
+          nummer: item.nummer || item.number || '',
+          name: item.name || '',
+          beschreibung: item.beschreibung || item.description || '',
+        }))
+      : [],
+    kontaktkette: Array.isArray(rawContacts)
+      ? rawContacts.map((p, idx) => ({
+          stufe: p.stufe ?? p.priority ?? p.step ?? idx + 1,
+          rolle: p.rolle || p.role || '',
+          name: p.name || '',
+          telefon: p.telefon || p.phone || '',
+          hinweis: p.hinweis || p.note || '',
+        }))
+      : [],
+    szenarien: Array.isArray(rawScenarios)
+      ? rawScenarios.map((s) => ({
+          icon: s.icon || '⚡',
+          titel: s.titel || s.title || '',
+          ort: s.ort || s.location || '',
+          schritte: s.schritte || s.steps || [],
+          anleitung_slug: s.anleitung_slug || s.guide_slug || s.guideSlug || '',
+          notruf: s.notruf || s.hotline || '',
+          notruf_label: s.notruf_label || s.hotline_label || '',
+        }))
+      : [],
+    hausdaten: Array.isArray(rawHouseData)
+      ? rawHouseData.map((r) => ({
+          bezeichnung: r.bezeichnung || r.label || '',
+          wert: r.wert || r.value || '',
+        }))
+      : [],
+  };
+}
+
 function getEmergencyChain() {
   ensureContentDirectories();
-  if (!fs.existsSync(EMERGENCY_FILE)) {
+  const emergencyFile = getEmergencyFile();
+  const fileName = path.basename(emergencyFile);
+  if (!fs.existsSync(emergencyFile)) {
+    const starterYaml =
+      APP_LANG === 'de'
+        ? `titel: Notfallkette & Wichtige Nummern\nuntertitel: Ruhe bewahren – hier steht Schritt für Schritt, wen du anrufen kannst.\n\nnotrufe:\n  - nummer: "112"\n    name: Feuerwehr & Rettungsdienst\n    beschreibung: Bei Feuer, Rauch oder medizinischem Notfall.\n\nkontaktkette:\n  - stufe: 1\n    rolle: Zuerst anrufen\n    name: Hauptkontakt\n    telefon: "+49 170 0000000"\n    hinweis: Bei Bedarf zweimal anrufen.\n\nszenarien: []\nhausdaten: []\n`
+        : `title: Emergency Chain & Key Numbers\nsubtitle: Take a deep breath — here is who to call and what to do step by step.\n\nhotlines:\n  - number: "112"\n    name: Emergency Services\n    description: Fire, medical emergency, or immediate danger (replace with 911 / 999 if needed).\n\ncontacts:\n  - priority: 1\n    role: Call first\n    name: Primary Contact\n    phone: "+1 555 0100"\n    note: Call twice in a row if silent mode is on.\n\nscenarios: []\nhouse_data: []\n`;
     return {
-      data: {
-        titel: 'Notfallkette & Wichtige Nummern',
-        untertitel: 'Ruhe bewahren – hier steht Schritt für Schritt, wen du anrufen kannst.',
-        notrufe: [],
-        kontaktkette: [],
-        szenarien: [],
-        hausdaten: [],
-      },
-      rawYaml: '',
+      data: normalizeEmergencyData({}),
+      rawYaml: starterYaml,
+      fileName,
     };
   }
-  const rawYaml = fs.readFileSync(EMERGENCY_FILE, 'utf8');
-  const data = yaml.load(rawYaml) || {};
-  return { data, rawYaml };
+  const rawYaml = fs.readFileSync(emergencyFile, 'utf8');
+  const parsed = yaml.load(rawYaml) || {};
+  return { data: normalizeEmergencyData(parsed), rawYaml, fileName };
 }
 
 function saveEmergencyChain(rawYaml) {
   ensureContentDirectories();
   const parsed = yaml.load(String(rawYaml || ''));
   if (!parsed || typeof parsed !== 'object') {
-    throw new Error('Die YAML-Struktur für die Notfallkette ist leer oder ungültig.');
+    throw new Error(
+      APP_LANG === 'de'
+        ? 'Die YAML-Struktur für die Notfallkette ist leer oder ungültig.'
+        : 'The emergency YAML structure is empty or invalid.'
+    );
   }
-  fs.writeFileSync(EMERGENCY_FILE, String(rawYaml), 'utf8');
-  return { data: parsed, rawYaml: String(rawYaml) };
+  const emergencyFile = getEmergencyFile();
+  fs.writeFileSync(emergencyFile, String(rawYaml), 'utf8');
+  return {
+    data: normalizeEmergencyData(parsed),
+    rawYaml: String(rawYaml),
+    fileName: path.basename(emergencyFile),
+  };
 }
 
 module.exports = {
+  APP_LANG,
   CONTENT_DIR,
-  GUIDES_DIR,
-  IMAGES_DIR,
+  getGuidesDir,
+  getImagesDir,
+  getEmergencyFile,
   ensureContentDirectories,
   slugify,
   isValidSlug,

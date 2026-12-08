@@ -7,6 +7,18 @@ const gitSync = require('./git-sync');
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
+const APP_TITLE = (process.env.APP_TITLE || 'Hausbuch').trim();
+const APP_SUBTITLE = (process.env.APP_SUBTITLE || '').trim();
+
+function getPublicConfig() {
+  return {
+    lang: content.APP_LANG,
+    title: APP_TITLE,
+    subtitle: APP_SUBTITLE,
+    gitSyncEnabled: gitSync.isGitSyncEnabled(),
+    gitAutoPush: gitSync.GIT_AUTO_PUSH,
+  };
+}
 
 app.disable('x-powered-by');
 app.use(
@@ -25,13 +37,20 @@ const upload = multer({
   },
 });
 
-// Healthcheck für Docker / Swarm / Reverse Proxy
+// Healthcheck for Docker / Swarm / Reverse Proxy
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
-    zeit: new Date().toISOString(),
+    time: new Date().toISOString(),
+    config: getPublicConfig(),
     gitSync: gitSync.getSyncState(),
   });
+});
+
+// Public UI configuration (language, branding, Git auto-push status)
+app.get('/api/config', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(getPublicConfig());
 });
 
 // Gitea Webhook für sofortiges git pull (~1 Sekunde nach git push)
@@ -102,6 +121,7 @@ app.get('/api/offline-bundle', (_req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.json({
       syncedAt: new Date().toISOString(),
+      config: getPublicConfig(),
       guides,
       guideDetails,
       emergency,
@@ -135,40 +155,40 @@ app.get('/api/guides/:slug', (req, res) => {
   }
 });
 
-// Neue Anleitung erstellen
+// Create new guide
 app.post('/api/guides', async (req, res) => {
   try {
     const requestedSlug = req.body.slug || content.slugify(req.body.frontmatter?.titel || '');
     const guide = content.saveGuide(requestedSlug, req.body);
-    await gitSync.commitAndPushIfEnabled(`Anleitung erstellt: ${guide.titel}`);
-    res.status(201).json({ guide });
+    const gitPush = await gitSync.commitAndPushIfEnabled(`Add guide: ${guide.titel}`);
+    res.status(201).json({ guide, gitPush });
   } catch (err) {
-    res.status(400).json({ error: err.message || 'Anleitung konnte nicht gespeichert werden.' });
+    res.status(400).json({ error: err.message || 'Could not save guide.' });
   }
 });
 
-// Bestehende Anleitung aktualisieren
+// Update existing guide
 app.put('/api/guides/:slug', async (req, res) => {
   try {
     const guide = content.saveGuide(req.params.slug, req.body);
-    await gitSync.commitAndPushIfEnabled(`Anleitung aktualisiert: ${guide.titel}`);
-    res.json({ guide });
+    const gitPush = await gitSync.commitAndPushIfEnabled(`Update guide: ${guide.titel}`);
+    res.json({ guide, gitPush });
   } catch (err) {
-    res.status(400).json({ error: err.message || 'Anleitung konnte nicht aktualisiert werden.' });
+    res.status(400).json({ error: err.message || 'Could not update guide.' });
   }
 });
 
-// Anleitung löschen
+// Delete guide
 app.delete('/api/guides/:slug', async (req, res) => {
   try {
     const deleted = content.deleteGuide(req.params.slug);
     if (!deleted) {
-      return res.status(404).json({ error: 'Anleitung wurde nicht gefunden.' });
+      return res.status(404).json({ error: 'Guide not found.' });
     }
-    await gitSync.commitAndPushIfEnabled(`Anleitung gelöscht: ${req.params.slug}`);
-    res.json({ ok: true });
+    const gitPush = await gitSync.commitAndPushIfEnabled(`Delete guide: ${req.params.slug}`);
+    res.json({ ok: true, gitPush });
   } catch (err) {
-    res.status(400).json({ error: err.message || 'Anleitung konnte nicht gelöscht werden.' });
+    res.status(400).json({ error: err.message || 'Could not delete guide.' });
   }
 });
 
@@ -190,50 +210,52 @@ app.post('/api/preview', (req, res) => {
   }
 });
 
-// Screenshot / Bild für eine Anleitung hochladen (Drag & Drop oder Strg+V)
-app.post('/api/guides/:slug/images', upload.single('image'), (req, res) => {
+// Upload screenshot/image for a guide (drag & drop or Ctrl+V)
+app.post('/api/guides/:slug/images', upload.single('image'), async (req, res) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ error: 'Keine Bilddatei empfangen.' });
+      return res.status(400).json({ error: 'No image file received.' });
     }
     const saved = content.saveGuideImage(req.params.slug, req.file.originalname, req.file.buffer);
-    res.status(201).json({ image: saved, images: content.listGuideImages(req.params.slug) });
+    const gitPush = await gitSync.commitAndPushIfEnabled(`Add image ${saved.name} to ${req.params.slug}`);
+    res.status(201).json({ image: saved, images: content.listGuideImages(req.params.slug), gitPush });
   } catch (err) {
-    res.status(400).json({ error: err.message || 'Bild konnte nicht gespeichert werden.' });
+    res.status(400).json({ error: err.message || 'Could not save image.' });
   }
 });
 
-// Bild einer Anleitung löschen
-app.delete('/api/guides/:slug/images/:filename', (req, res) => {
+// Delete an image from a guide
+app.delete('/api/guides/:slug/images/:filename', async (req, res) => {
   try {
     const ok = content.deleteGuideImage(req.params.slug, req.params.filename);
     if (!ok) {
-      return res.status(404).json({ error: 'Bild wurde nicht gefunden.' });
+      return res.status(404).json({ error: 'Image not found.' });
     }
-    res.json({ ok: true, images: content.listGuideImages(req.params.slug) });
+    const gitPush = await gitSync.commitAndPushIfEnabled(`Remove image ${req.params.filename} from ${req.params.slug}`);
+    res.json({ ok: true, images: content.listGuideImages(req.params.slug), gitPush });
   } catch (err) {
-    res.status(400).json({ error: err.message || 'Bild konnte nicht gelöscht werden.' });
+    res.status(400).json({ error: err.message || 'Could not delete image.' });
   }
 });
 
-// Notfallkette laden
+// Load emergency chain
 app.get('/api/emergency', (_req, res) => {
   try {
     const result = content.getEmergencyChain();
     res.json(result);
   } catch (err) {
-    res.status(500).json({ error: err.message || 'Notfallkette konnte nicht geladen werden.' });
+    res.status(500).json({ error: err.message || 'Could not load emergency chain.' });
   }
 });
 
-// Notfallkette speichern (YAML)
+// Save emergency chain (YAML)
 app.put('/api/emergency', async (req, res) => {
   try {
     const result = content.saveEmergencyChain(req.body.rawYaml);
-    await gitSync.commitAndPushIfEnabled('Notfallkette aktualisiert');
-    res.json(result);
+    const gitPush = await gitSync.commitAndPushIfEnabled('Update emergency chain');
+    res.json({ ...result, gitPush });
   } catch (err) {
-    res.status(400).json({ error: err.message || 'Notfallkette konnte nicht gespeichert werden.' });
+    res.status(400).json({ error: err.message || 'Could not save emergency chain.' });
   }
 });
 

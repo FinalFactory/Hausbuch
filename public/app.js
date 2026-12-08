@@ -4,8 +4,305 @@
   const STORAGE_BUNDLE_KEY = 'hausbuch_offline_bundle_v1';
   const STORAGE_PROGRESS_PREFIX = 'hausbuch_progress_';
   const STORAGE_MANAGE_KEY = 'hausbuch_manage_mode';
+  const STORAGE_THEME_KEY = 'hausbuch_theme';
+
+  const I18N = {
+    en: {
+      locale: 'en-US',
+      pageTitle: 'Hausbuch – Home Guides & Emergency Chain',
+      brandSubtitle: 'Step-by-step home manual',
+      navGuides: 'Guides',
+      navEmergency: 'Emergency',
+      loading: 'Loading Hausbuch …',
+      unknownDate: 'unknown',
+      refreshNow: 'Refresh now',
+      refreshTitle: 'Refresh all guides and images for offline use',
+      toggleDark: 'Switch to dark mode',
+      toggleLight: 'Switch to light mode',
+      offlineBannerSynced: (t) => `Offline mode – all guides & images available locally (synced: ${t}).`,
+      offlineBannerFallback: 'Offline mode – showing cached content.',
+      syncOfflineReady: (t) => `Offline ready · Synced: ${t}`,
+      syncOfflineNoServer: 'Offline (cannot reach server)',
+      syncUpdating: 'Updating offline cache …',
+      syncOnlineReady: (t) => `Offline ready ✓ · Updated: ${t}`,
+      syncOnline: 'Online',
+      toastOfflineSaved: 'All guides & images are now saved for offline use.',
+      toastOfflineFailed: 'Server unreachable – keeping cached offline copy.',
+      manageOn: '✏️ Edit mode: On',
+      manageOff: '✏️ Edit mode: Off',
+      manageToolbarText: 'Edit mode active – create guides, paste screenshots, or edit the emergency chain.',
+      gitAutoPushOn: 'Git Auto-Push: On',
+      gitAutoPushOff: 'Git Auto-Push: Off (local only)',
+      btnNewGuide: '+ New Guide',
+      btnEditEmergency: 'Edit Emergency Chain',
+      allCategory: 'All',
+      defaultCategory: 'General',
+      heroTitle: 'Home Manual – calm & step by step',
+      heroCopy: 'When something freezes, blinks, or stops working: pick the matching guide and walk through it calmly step by step. Everything works offline too.',
+      heroEmergencyTitle: 'Urgent Emergency?',
+      heroEmergencySubtitle: 'Open emergency chain, key numbers & quick actions →',
+      searchPlaceholder: 'What are you looking for? e.g. Wi-Fi, router, breaker, heating, TV …',
+      searchClear: 'Clear search',
+      categoriesLabel: 'Categories',
+      emptyNoMatchTitle: 'No matching guide found.',
+      emptyNoMatchBody: 'Try another keyword or check the',
+      emptyNoMatchLink: 'emergency chain',
+      emptyNoGuidesTitle: 'No guides yet.',
+      emptyNoGuidesBody: 'Turn on Edit mode in the footer to create your first guide, or mount/sync a content repository.',
+      stepSingular: 'step',
+      stepsPlural: 'steps',
+      overview: 'Overview',
+      openCta: 'Open →',
+      editBtn: '✏️ Edit',
+      deleteBtn: 'Delete',
+      confirmDeleteGuide: (title) => `Delete guide “${title}”?`,
+      deleteFailed: 'Delete failed',
+      guideDeleted: 'Guide deleted.',
+      deleteOfflineErr: 'Could not delete (offline?).',
+      notFoundTitle: 'Guide not found',
+      notFoundBody: 'This guide does not exist or has not been cached offline yet.',
+      backToOverview: '← Back to overview',
+      backAllGuides: '← All guides',
+      printBtn: '🖨️ Print',
+      progressLabel: (done, total) => `Progress: ${done} of ${total} done`,
+      resetBtn: 'Reset',
+      viewModeLabel: 'View mode',
+      modeAllSteps: 'All steps',
+      modeSingleStep: 'Single step',
+      stepDone: '✓ Done',
+      stepMarkDone: 'Mark as done',
+      prevStep: '← Previous step',
+      nextStep: 'Next step →',
+      stepIndicator: (cur, total) => `Step ${cur} of ${total}`,
+      helpTitle: 'Still stuck or unsure?',
+      helpBody: 'No worries — the emergency chain has the right numbers ready right away.',
+      helpBtn: '🚨 Open Emergency Chain',
+      printEmergencyBtn: '🖨️ Print emergency sheet',
+      editEmergencyBtn: '✏️ Edit emergency chain',
+      emergencyDefaultTitle: 'Emergency Chain & Key Numbers',
+      emergencyDefaultSubtitle: 'Take a deep breath — tap any number below to call right away.',
+      emergencyHotlinesHeading: '📞 Emergency Hotlines (Immediate danger)',
+      emergencyChainHeading: '🔗 Contact Chain – Who to call first',
+      callBtn: '📞 Call',
+      copyBtn: '📋 Copy',
+      copyTitle: 'Copy to clipboard',
+      copiedToast: (val) => `Copied: ${val}`,
+      copyFailedToast: 'Could not copy to clipboard.',
+      emergencyScenariosHeading: '⚡ What to do when … (Quick checklists)',
+      whereLabel: '📍 Where:',
+      fullGuideBtn: '📘 Full guide',
+      emergencyHouseDataHeading: '🏠 Key Household Info (for calls / emergencies)',
+      offlineNoEditTitle: 'Editing unavailable offline',
+      offlineNoEditGuide: 'Once the connection to the server is back, you can edit guides and upload screenshots.',
+      offlineNoEditEmergency: 'Please reconnect to the server to edit the emergency chain.',
+      backToEmergency: '← Back to emergency chain',
+      cancelBtn: '← Cancel',
+      newGuideHeading: 'Create New Guide',
+      editGuideHeading: (t) => `Edit Guide: ${t}`,
+      saveBtn: '💾 Save',
+      fieldTitle: 'Title *',
+      fieldTitlePlaceholder: 'e.g. Restart Wi-Fi & Router',
+      fieldCategory: 'Category',
+      fieldCategoryPlaceholder: 'e.g. Tech & Wi-Fi, Heating, Kitchen',
+      fieldIcon: 'Icon (Emoji)',
+      fieldDuration: 'Approx. duration',
+      fieldDurationPlaceholder: 'e.g. ~3 min',
+      fieldSummary: 'Short summary (shown on the card)',
+      fieldSummaryPlaceholder: 'When does this guide help?',
+      fieldTags: 'Search keywords (comma-separated)',
+      fieldTagsPlaceholder: 'wifi, router, internet, offline',
+      fieldPinEmergency: 'Pin as important / emergency guide at top',
+      dropzoneHtml: '<strong>📷 Add screenshots easily:</strong> Drag &amp; drop an image here, pick a file, or press <strong>Ctrl+V</strong> directly inside the text box.',
+      pickImageBtn: 'Choose image from device',
+      tabWrite: 'Write (Markdown)',
+      tabPreview: 'Preview',
+      insertStepBtn: '+ Step',
+      insertStepTpl: '\n\n## Next step\nDescribe what to do here.\n',
+      insertTipBtn: '+ Tip box',
+      insertTipTpl: '\n\n> [!TIP]\n> Helpful tip here.\n',
+      insertImportantBtn: '+ Important box',
+      insertImportantTpl: '\n\n> [!IMPORTANT]\n> Important note here.\n',
+      insertWarningBtn: '+ Warning box',
+      insertWarningTpl: '\n\n> [!WARNING]\n> Warning or caution note here.\n',
+      markdownPlaceholder: '## 1. First step\nText …',
+      markdownTipHtml: 'Tip: Every heading starting with <code>## Title</code> automatically becomes a numbered checkable step card.',
+      defaultGuideMarkdown: '> [!TIP]\n> Short reassuring note up front.\n\n## 1. Check the first step\nDescribe the first step clearly and simply.\n\n## 2. Carry out the second step\nPress **Ctrl+V** here to paste a screenshot directly, or drag & drop an image above.\n',
+      titleRequiredForUpload: 'Please enter a title above before adding screenshots.',
+      insertBtn: 'Insert',
+      confirmRemoveImage: (name) => `Remove image “${name}”?`,
+      imageDeleteFailed: 'Could not delete image',
+      imageRemoved: 'Image removed.',
+      uploadFailed: 'Upload failed',
+      imageUploaded: (name) => `Screenshot “${name}” saved & inserted!`,
+      previewLoading: 'Generating preview …',
+      previewEmpty: 'No steps yet.',
+      previewError: 'Could not load preview.',
+      titleRequired: 'Please enter a title.',
+      saveFailed: 'Save failed',
+      guideSaved: 'Guide saved!',
+      guideSavedAndPushed: (sha) => `Guide saved & pushed to Git (${sha})!`,
+      guideSavedPushFailed: (err) => `Saved locally, but Git push failed: ${err}`,
+      emergencyEditHeading: (file) => `Edit Emergency Chain (${file})`,
+      emergencyEditDesc: (file) => `Changes are saved directly to <code>content/${file}</code> and synced for offline use on next visit.`,
+      emergencySaved: 'Emergency chain saved!',
+      emergencySavedAndPushed: (sha) => `Emergency chain saved & pushed to Git (${sha})!`,
+      emergencySavedPushFailed: (err) => `Saved locally, but Git push failed: ${err}`,
+      deletedAndPushed: (sha) => `Guide deleted & pushed to Git (${sha}).`,
+      imageAltPlaceholder: 'Description',
+    },
+    de: {
+      locale: 'de-DE',
+      pageTitle: 'Hausbuch – Anleitungen & Notfallkette',
+      brandSubtitle: 'Schritt-für-Schritt für Zuhause',
+      navGuides: 'Anleitungen',
+      navEmergency: 'Notfallkette',
+      loading: 'Hausbuch wird geladen …',
+      unknownDate: 'unbekannt',
+      refreshNow: 'Jetzt aktualisieren',
+      refreshTitle: 'Alle Anleitungen und Bilder jetzt für den Offline-Notfall neu speichern',
+      toggleDark: 'Zum Dunkelmodus wechseln',
+      toggleLight: 'Zum Hellmodus wechseln',
+      offlineBannerSynced: (t) => `Offline-Modus – alle Anleitungen & Bilder lokal verfügbar (Stand: ${t}).`,
+      offlineBannerFallback: 'Offline-Modus – es werden zwischengespeicherte Inhalte angezeigt.',
+      syncOfflineReady: (t) => `Offline bereit · Stand: ${t}`,
+      syncOfflineNoServer: 'Offline (keine Verbindung zum Server)',
+      syncUpdating: 'Aktualisiere Offline-Speicher …',
+      syncOnlineReady: (t) => `Offline bereit ✓ · Aktualisiert: ${t}`,
+      syncOnline: 'Online verbunden',
+      toastOfflineSaved: 'Alle Anleitungen & Bilder sind jetzt offline gespeichert.',
+      toastOfflineFailed: 'Server nicht erreichbar – Offline-Stand bleibt aktiv.',
+      manageOn: '✏️ Bearbeiten-Modus: An',
+      manageOff: '✏️ Bearbeiten-Modus: Aus',
+      manageToolbarText: 'Bearbeiten-Modus aktiv – du kannst Anleitungen schreiben, Screenshots einfügen oder die Notfallkette ändern.',
+      gitAutoPushOn: 'Git Auto-Push: An',
+      gitAutoPushOff: 'Git Auto-Push: Aus (nur lokal)',
+      btnNewGuide: '+ Neue Anleitung',
+      btnEditEmergency: 'Notfallkette bearbeiten',
+      allCategory: 'Alle',
+      defaultCategory: 'Allgemein',
+      heroTitle: 'Alles für Zuhause – ruhig & Schritt für Schritt',
+      heroCopy: 'Wenn etwas hängt, blinkt oder ausfällt: Einfach die passende Anleitung auswählen und in Ruhe Punkt für Punkt durchgehen. Alles funktioniert auch ohne Internet.',
+      heroEmergencyTitle: 'Dringender Notfall?',
+      heroEmergencySubtitle: 'Notfallkette, wichtige Nummern & Soforthilfe öffnen →',
+      searchPlaceholder: 'Wonach suchst du? z. B. WLAN, Router, Sicherung, Heizung, Fernseher …',
+      searchClear: 'Suche leeren',
+      categoriesLabel: 'Kategorien',
+      emptyNoMatchTitle: 'Keine passende Anleitung gefunden.',
+      emptyNoMatchBody: 'Versuche ein anderes Stichwort oder schau direkt in die',
+      emptyNoMatchLink: 'Notfallkette',
+      emptyNoGuidesTitle: 'Noch keine Anleitungen vorhanden.',
+      emptyNoGuidesBody: 'Aktiviere unten den Bearbeiten-Modus für deine erste Anleitung oder verbinde dein privates Inhalts-Repository.',
+      stepSingular: 'Schritt',
+      stepsPlural: 'Schritte',
+      overview: 'Übersicht',
+      openCta: 'Öffnen →',
+      editBtn: '✏️ Bearbeiten',
+      deleteBtn: 'Löschen',
+      confirmDeleteGuide: (title) => `Anleitung „${title}“ wirklich löschen?`,
+      deleteFailed: 'Löschen fehlgeschlagen',
+      guideDeleted: 'Anleitung wurde gelöscht.',
+      deleteOfflineErr: 'Konnte nicht gelöscht werden (offline?).',
+      notFoundTitle: 'Anleitung nicht gefunden',
+      notFoundBody: 'Diese Anleitung existiert nicht oder wurde noch nicht offline gespeichert.',
+      backToOverview: '← Zurück zur Übersicht',
+      backAllGuides: '← Alle Anleitungen',
+      printBtn: '🖨️ Drucken',
+      progressLabel: (done, total) => `Fortschritt: ${done} von ${total} erledigt`,
+      resetBtn: 'Zurücksetzen',
+      viewModeLabel: 'Ansichtsmodus',
+      modeAllSteps: 'Alle Schritte',
+      modeSingleStep: 'Einzelschritt',
+      stepDone: '✓ Erledigt',
+      stepMarkDone: 'Als erledigt abhaken',
+      prevStep: '← Vorheriger Schritt',
+      nextStep: 'Nächster Schritt →',
+      stepIndicator: (cur, total) => `Schritt ${cur} von ${total}`,
+      helpTitle: 'Hat es nicht geklappt oder bist du unsicher?',
+      helpBody: 'Kein Problem – in der Notfallkette findest du sofort die richtige Nummer.',
+      helpBtn: '🚨 Notfallkette öffnen',
+      printEmergencyBtn: '🖨️ Notfallblatt drucken',
+      editEmergencyBtn: '✏️ Notfallkette bearbeiten',
+      emergencyDefaultTitle: 'Notfallkette & Wichtige Nummern',
+      emergencyDefaultSubtitle: 'Ruhe bewahren – tippe einfach auf eine Nummer, um direkt anzurufen.',
+      emergencyHotlinesHeading: '📞 Sofort-Notruf (Bei akuter Gefahr)',
+      emergencyChainHeading: '🔗 Unsere Notfallkette – Wen zuerst anrufen?',
+      callBtn: '📞 Anrufen',
+      copyBtn: '📋 Kopieren',
+      copyTitle: 'In Zwischenablage kopieren',
+      copiedToast: (val) => `Kopiert: ${val}`,
+      copyFailedToast: 'Konnte nicht kopiert werden.',
+      emergencyScenariosHeading: '⚡ Was tun wenn …? (Sofort-Checklisten)',
+      whereLabel: '📍 Wo:',
+      fullGuideBtn: '📘 Ausführliche Anleitung',
+      emergencyHouseDataHeading: '🏠 Wichtige Hausdaten (für Telefonate / Notruf)',
+      offlineNoEditTitle: 'Im Offline-Modus nicht bearbeitbar',
+      offlineNoEditGuide: 'Sobald wieder eine Verbindung zum Server besteht, kannst du Anleitungen bearbeiten und neue Screenshots hochladen.',
+      offlineNoEditEmergency: 'Bitte verbinde dich mit dem Server, um die Notfallkette zu ändern.',
+      backToEmergency: '← Zurück zur Notfallkette',
+      cancelBtn: '← Abbrechen',
+      newGuideHeading: 'Neue Anleitung erstellen',
+      editGuideHeading: (t) => `Anleitung bearbeiten: ${t}`,
+      saveBtn: '💾 Speichern',
+      fieldTitle: 'Titel *',
+      fieldTitlePlaceholder: 'z. B. WLAN & Router neu starten',
+      fieldCategory: 'Kategorie',
+      fieldCategoryPlaceholder: 'z. B. Technik & WLAN, Haus & Heizung, Küche',
+      fieldIcon: 'Symbol (Emoji)',
+      fieldDuration: 'Ungefähre Dauer',
+      fieldDurationPlaceholder: 'z. B. ca. 3 Min.',
+      fieldSummary: 'Kurzbeschreibung (erscheint auf der Karte)',
+      fieldSummaryPlaceholder: 'Wann hilft diese Anleitung?',
+      fieldTags: 'Such-Stichworte (mit Komma trennen)',
+      fieldTagsPlaceholder: 'wlan, fritzbox, internet, offline',
+      fieldPinEmergency: 'Als wichtig / Notfall-Anleitung oben anpinnen',
+      dropzoneHtml: '<strong>📷 Screenshots einfach einfügen:</strong> Bild hier hineinziehen, auswählen oder direkt im Textfeld mit <strong>Strg+V</strong> aus der Zwischenablage einfügen.',
+      pickImageBtn: 'Bild vom Gerät wählen',
+      tabWrite: 'Schreiben (Markdown)',
+      tabPreview: 'Vorschau ansehen',
+      insertStepBtn: '+ Schritt',
+      insertStepTpl: '\n\n## Nächster Schritt\nBeschreibe hier, was zu tun ist.\n',
+      insertTipBtn: '+ Tipp-Box',
+      insertTipTpl: '\n\n> [!TIPP]\n> Hilfreicher Tipp hier.\n',
+      insertImportantBtn: '+ Wichtig-Box',
+      insertImportantTpl: '\n\n> [!WICHTIG]\n> Wichtiger Hinweis hier.\n',
+      insertWarningBtn: '+ Achtung-Box',
+      insertWarningTpl: '\n\n> [!ACHTUNG]\n> Warnung oder Vorsichtshinweis hier.\n',
+      markdownPlaceholder: '## 1. Erster Schritt\nText …',
+      markdownTipHtml: 'Tipp: Jede Überschrift mit <code>## Titel</code> wird automatisch als eigene nummerierte Schritt-Karte zum Abhaken dargestellt.',
+      defaultGuideMarkdown: '> [!TIPP]\n> Kurzer beruhigender Hinweis vorab.\n\n## 1. Ersten Schritt prüfen\nBeschreibe hier ganz einfach den ersten Schritt.\n\n## 2. Zweiten Schritt ausführen\nHier kannst du per **Strg+V** direkt einen Screenshot einfügen oder ein Bild per Drag & Drop hineinziehen.\n',
+      titleRequiredForUpload: 'Bitte gib zuerst oben einen Titel ein, bevor du Screenshots einfügst.',
+      insertBtn: 'Einfügen',
+      confirmRemoveImage: (name) => `Bild „${name}“ wirklich entfernen?`,
+      imageDeleteFailed: 'Bild konnte nicht gelöscht werden',
+      imageRemoved: 'Bild entfernt.',
+      uploadFailed: 'Upload fehlgeschlagen',
+      imageUploaded: (name) => `Screenshot „${name}“ gespeichert & eingefügt!`,
+      previewLoading: 'Vorschau wird erstellt …',
+      previewEmpty: 'Noch keine Schritte vorhanden.',
+      previewError: 'Vorschau konnte nicht geladen werden.',
+      titleRequired: 'Bitte gib einen Titel ein.',
+      saveFailed: 'Speichern fehlgeschlagen',
+      guideSaved: 'Anleitung gespeichert!',
+      guideSavedAndPushed: (sha) => `Anleitung gespeichert & zu Git gepusht (${sha})!`,
+      guideSavedPushFailed: (err) => `Lokal gespeichert, aber Git-Push fehlgeschlagen: ${err}`,
+      emergencyEditHeading: (file) => `Notfallkette bearbeiten (${file})`,
+      emergencyEditDesc: (file) => `Änderungen werden direkt in <code>content/${file}</code> gespeichert und beim nächsten Öffnen automatisch offline synchronisiert.`,
+      emergencySaved: 'Notfallkette gespeichert!',
+      emergencySavedAndPushed: (sha) => `Notfallkette gespeichert & zu Git gepusht (${sha})!`,
+      emergencySavedPushFailed: (err) => `Lokal gespeichert, aber Git-Push fehlgeschlagen: ${err}`,
+      deletedAndPushed: (sha) => `Anleitung gelöscht & zu Git gepusht (${sha}).`,
+      imageAltPlaceholder: 'Beschreibung',
+    },
+  };
 
   const state = {
+    config: {
+      lang: 'en',
+      title: 'Hausbuch',
+      subtitle: '',
+      gitSyncEnabled: false,
+      gitAutoPush: false,
+    },
     guides: [],
     guideDetails: {},
     emergency: null,
@@ -14,7 +311,7 @@
     isSyncing: false,
     manageMode: localStorage.getItem(STORAGE_MANAGE_KEY) === '1',
     searchQuery: '',
-    selectedCategory: 'Alle',
+    selectedCategory: '__ALL__',
     focusMode: false,
     focusStepIndex: 0,
     currentRoute: '',
@@ -22,6 +319,12 @@
 
   const els = {
     main: document.getElementById('app-main'),
+    brandTitle: document.getElementById('brand-title'),
+    brandSubtitle: document.getElementById('brand-subtitle'),
+    navGuidesLabel: document.getElementById('nav-guides-label'),
+    navEmergencyLabel: document.getElementById('nav-emergency-label'),
+    btnToggleTheme: document.getElementById('btn-toggle-theme'),
+    themeIcon: document.getElementById('theme-icon'),
     offlineBanner: document.getElementById('offline-banner'),
     offlineBannerText: document.getElementById('offline-banner-text'),
     syncStatusPill: document.getElementById('sync-status-pill'),
@@ -34,6 +337,62 @@
     lightboxClose: document.getElementById('lightbox-close'),
     toastContainer: document.getElementById('toast-container'),
   };
+
+  function tr() {
+    return I18N[state.config.lang === 'de' ? 'de' : 'en'];
+  }
+
+  function applyConfigChrome() {
+    const t = tr();
+    document.documentElement.lang = state.config.lang === 'de' ? 'de' : 'en';
+    const appTitle = state.config.title || 'Hausbuch';
+    document.title = appTitle === 'Hausbuch' ? t.pageTitle : `${appTitle} – ${t.navGuides} & ${t.navEmergency}`;
+    if (els.brandTitle) els.brandTitle.textContent = appTitle;
+    if (els.brandSubtitle) els.brandSubtitle.textContent = state.config.subtitle || t.brandSubtitle;
+    if (els.navGuidesLabel) els.navGuidesLabel.textContent = t.navGuides;
+    if (els.navEmergencyLabel) els.navEmergencyLabel.textContent = t.navEmergency;
+    if (els.btnSyncNow) {
+      els.btnSyncNow.textContent = t.refreshNow;
+      els.btnSyncNow.title = t.refreshTitle;
+    }
+    updateManageButton();
+    updateThemeUI();
+    updateOfflineUI();
+  }
+
+  // ---- Theme (Light / Dark) ----
+
+  function getActiveTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+
+  function applyTheme(theme, persist = false) {
+    const next = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    if (persist) {
+      try {
+        localStorage.setItem(STORAGE_THEME_KEY, next);
+      } catch (_e) {}
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', next === 'dark' ? '#17201D' : '#1F5C4D');
+    }
+    updateThemeUI();
+  }
+
+  function updateThemeUI() {
+    const isDark = getActiveTheme() === 'dark';
+    const t = tr();
+    if (els.themeIcon) els.themeIcon.textContent = isDark ? '☀️' : '🌙';
+    if (els.btnToggleTheme) {
+      const label = isDark ? t.toggleLight : t.toggleDark;
+      els.btnToggleTheme.setAttribute('aria-label', label);
+      els.btnToggleTheme.title = label;
+    }
+  }
+
+  // ---- Helpers ----
 
   function escapeHtml(str) {
     return String(str || '')
@@ -53,14 +412,15 @@
       toast.style.opacity = '0';
       toast.style.transition = 'opacity 0.25s ease';
       setTimeout(() => toast.remove(), 260);
-    }, 3200);
+    }, 3600);
   }
 
-  function formatDateDe(isoString) {
-    if (!isoString) return 'unbekannt';
+  function formatDate(isoString) {
+    const t = tr();
+    if (!isoString) return t.unknownDate;
     try {
       const d = new Date(isoString);
-      return d.toLocaleString('de-DE', {
+      return d.toLocaleString(t.locale, {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
@@ -92,6 +452,22 @@
       .slice(0, 80);
   }
 
+  function showSaveToast(gitPush, kind) {
+    const t = tr();
+    if (gitPush && gitPush.pushed && gitPush.commit) {
+      if (kind === 'emergency') showToast(t.emergencySavedAndPushed(gitPush.commit));
+      else if (kind === 'delete') showToast(t.deletedAndPushed(gitPush.commit));
+      else showToast(t.guideSavedAndPushed(gitPush.commit));
+    } else if (gitPush && gitPush.error) {
+      if (kind === 'emergency') showToast(t.emergencySavedPushFailed(gitPush.error), 'error');
+      else showToast(t.guideSavedPushFailed(gitPush.error), 'error');
+    } else {
+      if (kind === 'emergency') showToast(t.emergencySaved);
+      else if (kind === 'delete') showToast(t.guideDeleted);
+      else showToast(t.guideSaved);
+    }
+  }
+
   // ---- Offline Cache & PWA Sync ----
 
   function loadBundleFromLocalStorage() {
@@ -100,6 +476,7 @@
       if (!raw) return false;
       const bundle = JSON.parse(raw);
       if (bundle && Array.isArray(bundle.guides)) {
+        if (bundle.config) state.config = { ...state.config, ...bundle.config };
         state.guides = bundle.guides;
         state.guideDetails = bundle.guideDetails || {};
         state.emergency = bundle.emergency || null;
@@ -132,47 +509,38 @@
 
     if ('caches' in window) {
       try {
-        const cache = await caches.open('hausbuch-media-v2');
+        const cache = await caches.open('hausbuch-media-v3');
         await Promise.all(
           mediaUrls.map(async (url) => {
             try {
               const res = await fetch(url, { cache: 'no-cache' });
               if (res.ok) await cache.put(url, res.clone());
-            } catch (_e) {
-              // Ignore single media failure
-            }
+            } catch (_e) {}
           })
         );
-      } catch (_e) {
-        // Cache API unavailable on non-HTTPS LAN IP
-      }
+      } catch (_e) {}
     }
   }
 
   function updateOfflineUI() {
-    const syncTime = state.syncedAt ? formatDateDe(state.syncedAt) : null;
+    const t = tr();
+    const syncTime = state.syncedAt ? formatDate(state.syncedAt) : null;
 
     if (state.isOffline) {
       els.offlineBanner.classList.remove('hidden');
-      els.offlineBannerText.textContent = syncTime
-        ? `Offline-Modus – alle Anleitungen & Bilder lokal verfügbar (Stand: ${syncTime}).`
-        : 'Offline-Modus – es werden zwischengespeicherte Inhalte angezeigt.';
+      els.offlineBannerText.textContent = syncTime ? t.offlineBannerSynced(syncTime) : t.offlineBannerFallback;
       els.syncStatusPill.classList.add('is-offline');
       els.syncStatusPill.classList.remove('is-syncing');
-      els.syncStatusText.textContent = syncTime
-        ? `Offline bereit · Stand: ${syncTime}`
-        : 'Offline (keine Verbindung zum Server)';
+      els.syncStatusText.textContent = syncTime ? t.syncOfflineReady(syncTime) : t.syncOfflineNoServer;
     } else if (state.isSyncing) {
       els.offlineBanner.classList.add('hidden');
       els.syncStatusPill.classList.remove('is-offline');
       els.syncStatusPill.classList.add('is-syncing');
-      els.syncStatusText.textContent = 'Aktualisiere Offline-Speicher …';
+      els.syncStatusText.textContent = t.syncUpdating;
     } else {
       els.offlineBanner.classList.add('hidden');
       els.syncStatusPill.classList.remove('is-offline', 'is-syncing');
-      els.syncStatusText.textContent = syncTime
-        ? `Offline bereit ✓ · Aktualisiert: ${syncTime}`
-        : 'Online verbunden';
+      els.syncStatusText.textContent = syncTime ? t.syncOnlineReady(syncTime) : t.syncOnline;
     }
   }
 
@@ -182,9 +550,13 @@
 
     try {
       const res = await fetch('/api/offline-bundle', { cache: 'no-store' });
-      if (!res.ok) throw new Error('Server antwortet nicht');
+      if (!res.ok) throw new Error('Server did not respond');
       const bundle = await res.json();
 
+      if (bundle.config) {
+        state.config = { ...state.config, ...bundle.config };
+        applyConfigChrome();
+      }
       state.guides = bundle.guides || [];
       state.guideDetails = bundle.guideDetails || {};
       state.emergency = bundle.emergency || null;
@@ -195,13 +567,13 @@
       await prefetchMediaInBrowser(bundle.mediaUrls || []);
 
       if (!silent) {
-        showToast('Alle Anleitungen & Bilder sind jetzt offline gespeichert.');
+        showToast(tr().toastOfflineSaved);
       }
       return true;
     } catch (_err) {
       state.isOffline = true;
       if (!silent) {
-        showToast('Server nicht erreichbar – Offline-Stand bleibt aktiv.', 'error');
+        showToast(tr().toastOfflineFailed, 'error');
       }
       return false;
     } finally {
@@ -214,16 +586,12 @@
     if ('storage' in navigator && typeof navigator.storage.persist === 'function') {
       try {
         await navigator.storage.persist();
-      } catch (_e) {
-        // Optional
-      }
+      } catch (_e) {}
     }
     if ('serviceWorker' in navigator) {
       try {
         await navigator.serviceWorker.register('/sw.js');
-      } catch (_err) {
-        // Läuft z. B. über unverschlüsseltes LAN-HTTP weiter mit localStorage-Fallback
-      }
+      } catch (_err) {}
     }
   }
 
@@ -242,9 +610,7 @@
   function saveStepProgress(slug, doneSet) {
     try {
       localStorage.setItem(STORAGE_PROGRESS_PREFIX + slug, JSON.stringify(Array.from(doneSet)));
-    } catch (_e) {
-      // Ignore
-    }
+    } catch (_e) {}
   }
 
   // ---- Lightbox ----
@@ -266,11 +632,10 @@
   // ---- Manage Mode ----
 
   function updateManageButton() {
+    const t = tr();
     els.btnToggleManage.classList.toggle('active', state.manageMode);
     els.btnToggleManage.setAttribute('aria-pressed', state.manageMode ? 'true' : 'false');
-    els.btnToggleManage.textContent = state.manageMode
-      ? '✏️ Bearbeiten-Modus: An'
-      : '✏️ Bearbeiten-Modus: Aus';
+    els.btnToggleManage.textContent = state.manageMode ? t.manageOn : t.manageOff;
   }
 
   // ---- Navigation Highlight ----
@@ -288,7 +653,8 @@
   // ---- Views ----
 
   function renderHome() {
-    const categories = ['Alle'];
+    const t = tr();
+    const categories = ['__ALL__'];
     const seenCat = new Set();
     for (const g of state.guides) {
       if (g.kategorie && !seenCat.has(g.kategorie)) {
@@ -297,35 +663,50 @@
       }
     }
     if (!categories.includes(state.selectedCategory)) {
-      state.selectedCategory = 'Alle';
+      state.selectedCategory = '__ALL__';
     }
 
     const q = state.searchQuery.trim().toLowerCase();
     const filtered = state.guides.filter((g) => {
-      if (state.selectedCategory !== 'Alle' && g.kategorie !== state.selectedCategory) {
+      if (state.selectedCategory !== '__ALL__' && g.kategorie !== state.selectedCategory) {
         return false;
       }
       if (!q) return true;
       return (g.suchtext || '').includes(q);
     });
 
+    const gitPushBadge = state.config.gitSyncEnabled
+      ? `<span class="git-push-pill ${state.config.gitAutoPush ? 'is-enabled' : ''}">${
+          state.config.gitAutoPush ? '🔄 ' + escapeHtml(t.gitAutoPushOn) : '💾 ' + escapeHtml(t.gitAutoPushOff)
+        }</span>`
+      : '';
+
     const manageBar = state.manageMode
       ? `
         <div class="manage-toolbar">
-          <span class="manage-toolbar-text">Bearbeiten-Modus aktiv – du kannst Anleitungen schreiben, Screenshots einfügen oder die Notfallkette ändern.</span>
-          <a href="#/bearbeiten" class="btn btn-primary btn-sm">+ Neue Anleitung</a>
-          <a href="#/notfall-bearbeiten" class="btn btn-sm">Notfallkette bearbeiten</a>
+          <span class="manage-toolbar-text">${escapeHtml(t.manageToolbarText)}</span>
+          ${gitPushBadge}
+          <a href="#/bearbeiten" class="btn btn-primary btn-sm">${escapeHtml(t.btnNewGuide)}</a>
+          <a href="#/notfall-bearbeiten" class="btn btn-sm">${escapeHtml(t.btnEditEmergency)}</a>
         </div>
       `
       : '';
 
     const cardsHtml =
-      filtered.length === 0
+      state.guides.length === 0
+        ? `
+          <div class="empty-state">
+            <p style="font-size: 2rem; margin: 0 0 8px;">📘</p>
+            <p><strong>${escapeHtml(t.emptyNoGuidesTitle)}</strong></p>
+            <p>${escapeHtml(t.emptyNoGuidesBody)}</p>
+          </div>
+        `
+        : filtered.length === 0
         ? `
           <div class="empty-state">
             <p style="font-size: 2rem; margin: 0 0 8px;">🔎</p>
-            <p><strong>Keine passende Anleitung gefunden.</strong></p>
-            <p>Versuche ein anderes Stichwort oder schau direkt in die <a href="#/notfall">Notfallkette</a>.</p>
+            <p><strong>${escapeHtml(t.emptyNoMatchTitle)}</strong></p>
+            <p>${escapeHtml(t.emptyNoMatchBody)} <a href="#/notfall">${escapeHtml(t.emptyNoMatchLink)}</a>.</p>
           </div>
         `
         : `<div class="guide-grid">${filtered.map(renderGuideCard).join('')}</div>`;
@@ -334,14 +715,14 @@
       <section class="hero-card">
         <div class="hero-top">
           <div class="hero-copy">
-            <h1>Alles für Zuhause – ruhig &amp; Schritt für Schritt</h1>
-            <p>Wenn etwas hängt, blinkt oder ausfällt: Einfach die passende Anleitung auswählen und in Ruhe Punkt für Punkt durchgehen. Alles funktioniert auch ohne Internet.</p>
+            <h1>${escapeHtml(t.heroTitle)}</h1>
+            <p>${escapeHtml(t.heroCopy)}</p>
           </div>
           <a href="#/notfall" class="hero-emergency-box">
             <span class="hero-emergency-icon" aria-hidden="true">🚨</span>
             <div>
-              <strong>Dringender Notfall?</strong>
-              <span>Notfallkette, wichtige Nummern &amp; Soforthilfe öffnen →</span>
+              <strong>${escapeHtml(t.heroEmergencyTitle)}</strong>
+              <span>${escapeHtml(t.heroEmergencySubtitle)}</span>
             </div>
           </a>
         </div>
@@ -352,13 +733,13 @@
             type="search"
             id="search-input"
             class="search-input"
-            placeholder="Wonach suchst du? z. B. WLAN, Router, Sicherung, Heizung, Fernseher …"
+            placeholder="${escapeHtml(t.searchPlaceholder)}"
             value="${escapeHtml(state.searchQuery)}"
             autocomplete="off"
           />
           ${
             state.searchQuery
-              ? '<button type="button" id="search-clear" class="search-clear" aria-label="Suche leeren">✕</button>'
+              ? `<button type="button" id="search-clear" class="search-clear" aria-label="${escapeHtml(t.searchClear)}">✕</button>`
               : ''
           }
         </div>
@@ -366,21 +747,27 @@
 
       ${manageBar}
 
-      <div class="filter-row">
-        <div class="category-pills" role="tablist" aria-label="Kategorien">
-          ${categories
-            .map(
-              (cat) => `
-              <button
-                type="button"
-                class="pill-btn ${state.selectedCategory === cat ? 'active' : ''}"
-                data-category="${escapeHtml(cat)}"
-              >${escapeHtml(cat)}</button>
-            `
-            )
-            .join('')}
+      ${
+        categories.length > 1
+          ? `
+        <div class="filter-row">
+          <div class="category-pills" role="tablist" aria-label="${escapeHtml(t.categoriesLabel)}">
+            ${categories
+              .map(
+                (cat) => `
+                <button
+                  type="button"
+                  class="pill-btn ${state.selectedCategory === cat ? 'active' : ''}"
+                  data-category="${escapeHtml(cat)}"
+                >${escapeHtml(cat === '__ALL__' ? t.allCategory : cat)}</button>
+              `
+              )
+              .join('')}
+          </div>
         </div>
-      </div>
+      `
+          : ''
+      }
 
       ${cardsHtml}
     `;
@@ -396,9 +783,7 @@
           nextInput.focus();
           try {
             nextInput.setSelectionRange(pos, pos);
-          } catch (_err) {
-            // Ignore
-          }
+          } catch (_err) {}
         }
       });
     }
@@ -424,39 +809,43 @@
         e.stopPropagation();
         const slug = btn.getAttribute('data-delete-guide');
         const title = btn.getAttribute('data-delete-title');
-        if (!confirm(`Anleitung „${title}“ wirklich löschen?`)) return;
+        if (!confirm(t.confirmDeleteGuide(title))) return;
         try {
           const res = await fetch(`/api/guides/${encodeURIComponent(slug)}`, { method: 'DELETE' });
-          if (!res.ok) throw new Error('Löschen fehlgeschlagen');
-          showToast('Anleitung wurde gelöscht.');
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || t.deleteFailed);
+          showSaveToast(data.gitPush, 'delete');
           await syncOfflineBundle({ silent: true });
           renderHome();
         } catch (err) {
-          showToast(err.message || 'Konnte nicht gelöscht werden (offline?).', 'error');
+          showToast(err.message || t.deleteOfflineErr, 'error');
         }
       });
     });
   }
 
   function renderGuideCard(guide) {
+    const t = tr();
     const thumbHtml = guide.vorschaubild
       ? `<div class="guide-card-thumb"><img src="${escapeHtml(guide.vorschaubild)}" alt="${escapeHtml(guide.titel)}" loading="lazy" /></div>`
       : `<div class="guide-card-thumb placeholder" aria-hidden="true">${escapeHtml(guide.icon || '📘')}</div>`;
 
     const stepLabel =
       guide.schritteAnzahl > 0
-        ? `${guide.schritteAnzahl} ${guide.schritteAnzahl === 1 ? 'Schritt' : 'Schritte'}`
-        : 'Übersicht';
+        ? `${guide.schritteAnzahl} ${guide.schritteAnzahl === 1 ? t.stepSingular : t.stepsPlural}`
+        : t.overview;
     const metaInfo = [stepLabel, guide.dauer].filter(Boolean).join(' · ');
 
     const editStrip = state.manageMode
       ? `
         <div class="card-edit-overlay">
-          <a href="#/bearbeiten/${encodeURIComponent(guide.slug)}" class="btn btn-sm" style="flex:1;">✏️ Bearbeiten</a>
-          <button type="button" class="btn btn-sm btn-soft-danger" data-delete-guide="${escapeHtml(guide.slug)}" data-delete-title="${escapeHtml(guide.titel)}">Löschen</button>
+          <a href="#/bearbeiten/${encodeURIComponent(guide.slug)}" class="btn btn-sm" style="flex:1;">${escapeHtml(t.editBtn)}</a>
+          <button type="button" class="btn btn-sm btn-soft-danger" data-delete-guide="${escapeHtml(guide.slug)}" data-delete-title="${escapeHtml(guide.titel)}">${escapeHtml(t.deleteBtn)}</button>
         </div>
       `
       : '';
+
+    const emergencyBadge = state.config.lang === 'de' ? 'Wichtig' : 'Important';
 
     return `
       <article class="guide-card ${guide.notfall ? 'is-emergency' : ''}">
@@ -464,14 +853,14 @@
           ${thumbHtml}
           <div class="guide-card-body">
             <div class="guide-card-meta-top">
-              <span class="category-badge">${escapeHtml(guide.icon || '📘')} ${escapeHtml(guide.kategorie || 'Allgemein')}</span>
-              ${guide.notfall ? '<span class="category-badge badge-emergency">Wichtig</span>' : ''}
+              <span class="category-badge">${escapeHtml(guide.icon || '📘')} ${escapeHtml(guide.kategorie || t.defaultCategory)}</span>
+              ${guide.notfall ? `<span class="category-badge badge-emergency">${emergencyBadge}</span>` : ''}
             </div>
             <h2>${escapeHtml(guide.titel)}</h2>
             <p>${escapeHtml(guide.kurzbeschreibung || '')}</p>
             <div class="guide-card-footer">
               <span>${escapeHtml(metaInfo)}</span>
-              <span class="guide-card-cta">Öffnen →</span>
+              <span class="guide-card-cta">${escapeHtml(t.openCta)}</span>
             </div>
           </div>
         </a>
@@ -481,6 +870,7 @@
   }
 
   async function renderGuideDetail(slug) {
+    const t = tr();
     let guide = state.guideDetails[slug] || null;
 
     if (!state.isOffline) {
@@ -491,18 +881,16 @@
           guide = data.guide;
           state.guideDetails[slug] = guide;
         }
-      } catch (_err) {
-        // Fallback auf Offline-Cache
-      }
+      } catch (_err) {}
     }
 
     if (!guide) {
       els.main.innerHTML = `
         <div class="empty-state">
           <p style="font-size: 2rem; margin: 0 0 8px;">📘</p>
-          <h2>Anleitung nicht gefunden</h2>
-          <p>Diese Anleitung existiert nicht oder wurde noch nicht offline gespeichert.</p>
-          <a href="#/" class="btn btn-primary" style="margin-top: 12px;">← Zurück zur Übersicht</a>
+          <h2>${escapeHtml(t.notFoundTitle)}</h2>
+          <p>${escapeHtml(t.notFoundBody)}</p>
+          <a href="#/" class="btn btn-primary" style="margin-top: 12px;">${escapeHtml(t.backToOverview)}</a>
         </div>
       `;
       return;
@@ -534,7 +922,7 @@
                         <h2 class="step-title">${escapeHtml(step.title)}</h2>
                       </div>
                       <button type="button" class="step-check-btn" data-toggle-step="${step.number}">
-                        <span>${isDone ? '✓ Erledigt' : 'Als erledigt abhaken'}</span>
+                        <span>${escapeHtml(isDone ? t.stepDone : t.stepMarkDone)}</span>
                       </button>
                     </div>
                     <div class="step-body">${step.html}</div>
@@ -547,9 +935,9 @@
             state.focusMode && steps.length > 1
               ? `
                 <div class="focus-nav">
-                  <button type="button" class="btn btn-lg" id="btn-focus-prev" ${state.focusStepIndex === 0 ? 'disabled' : ''}>← Vorheriger Schritt</button>
-                  <span class="focus-indicator">Schritt ${state.focusStepIndex + 1} von ${steps.length}</span>
-                  <button type="button" class="btn btn-primary btn-lg" id="btn-focus-next" ${state.focusStepIndex >= steps.length - 1 ? 'disabled' : ''}>Nächster Schritt →</button>
+                  <button type="button" class="btn btn-lg" id="btn-focus-prev" ${state.focusStepIndex === 0 ? 'disabled' : ''}>${escapeHtml(t.prevStep)}</button>
+                  <span class="focus-indicator">${escapeHtml(t.stepIndicator(state.focusStepIndex + 1, steps.length))}</span>
+                  <button type="button" class="btn btn-primary btn-lg" id="btn-focus-next" ${state.focusStepIndex >= steps.length - 1 ? 'disabled' : ''}>${escapeHtml(t.nextStep)}</button>
                 </div>
               `
               : ''
@@ -559,12 +947,12 @@
 
     els.main.innerHTML = `
       <div class="back-bar">
-        <a href="#/" class="back-link">← Alle Anleitungen</a>
+        <a href="#/" class="back-link">${escapeHtml(t.backAllGuides)}</a>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm" id="btn-print-guide">🖨️ Drucken</button>
+          <button type="button" class="btn btn-sm" id="btn-print-guide">${escapeHtml(t.printBtn)}</button>
           ${
             state.manageMode
-              ? `<a href="#/bearbeiten/${encodeURIComponent(slug)}" class="btn btn-primary btn-sm">✏️ Bearbeiten</a>`
+              ? `<a href="#/bearbeiten/${encodeURIComponent(slug)}" class="btn btn-primary btn-sm">${escapeHtml(t.editBtn)}</a>`
               : ''
           }
         </div>
@@ -581,8 +969,8 @@
           </div>
 
           <div class="guide-meta-strip">
-            <span class="meta-chip">📂 ${escapeHtml(guide.kategorie || 'Allgemein')}</span>
-            ${steps.length > 0 ? `<span class="meta-chip">✅ ${steps.length} ${steps.length === 1 ? 'Schritt' : 'Schritte'}</span>` : ''}
+            <span class="meta-chip">📂 ${escapeHtml(guide.kategorie || t.defaultCategory)}</span>
+            ${steps.length > 0 ? `<span class="meta-chip">✅ ${steps.length} ${steps.length === 1 ? t.stepSingular : t.stepsPlural}</span>` : ''}
             ${guide.dauer ? `<span class="meta-chip">⏱️ ${escapeHtml(guide.dauer)}</span>` : ''}
             ${guide.schwierigkeit ? `<span class="meta-chip">⭐ ${escapeHtml(guide.schwierigkeit)}</span>` : ''}
           </div>
@@ -593,10 +981,10 @@
                 <div class="guide-controls">
                   <div class="progress-block">
                     <div class="progress-label-row">
-                      <span>Fortschritt: ${doneCount} von ${steps.length} erledigt</span>
+                      <span>${escapeHtml(t.progressLabel(doneCount, steps.length))}</span>
                       ${
                         doneCount > 0
-                          ? '<button type="button" id="btn-reset-progress" class="footer-link-btn">Zurücksetzen</button>'
+                          ? `<button type="button" id="btn-reset-progress" class="footer-link-btn">${escapeHtml(t.resetBtn)}</button>`
                           : ''
                       }
                     </div>
@@ -608,9 +996,9 @@
                   ${
                     steps.length > 1
                       ? `
-                        <div class="mode-switch" role="group" aria-label="Ansichtsmodus">
-                          <button type="button" class="mode-btn ${!state.focusMode ? 'active' : ''}" data-mode="all">Alle Schritte</button>
-                          <button type="button" class="mode-btn ${state.focusMode ? 'active' : ''}" data-mode="focus">Einzelschritt</button>
+                        <div class="mode-switch" role="group" aria-label="${escapeHtml(t.viewModeLabel)}">
+                          <button type="button" class="mode-btn ${!state.focusMode ? 'active' : ''}" data-mode="all">${escapeHtml(t.modeAllSteps)}</button>
+                          <button type="button" class="mode-btn ${state.focusMode ? 'active' : ''}" data-mode="focus">${escapeHtml(t.modeSingleStep)}</button>
                         </div>
                       `
                       : ''
@@ -627,15 +1015,14 @@
 
         <div class="guide-help-footer">
           <div>
-            <h3>Hat es nicht geklappt oder bist du unsicher?</h3>
-            <p>Kein Problem – in der Notfallkette findest du sofort die richtige Nummer.</p>
+            <h3>${escapeHtml(t.helpTitle)}</h3>
+            <p>${escapeHtml(t.helpBody)}</p>
           </div>
-          <a href="#/notfall" class="btn btn-danger">🚨 Notfallkette öffnen</a>
+          <a href="#/notfall" class="btn btn-danger">${escapeHtml(t.helpBtn)}</a>
         </div>
       </article>
     `;
 
-    // Events
     document.getElementById('btn-print-guide')?.addEventListener('click', () => window.print());
 
     document.getElementById('btn-reset-progress')?.addEventListener('click', () => {
@@ -698,6 +1085,7 @@
   }
 
   async function renderEmergency() {
+    const t = tr();
     let emergency = state.emergency;
     if (!state.isOffline) {
       try {
@@ -706,9 +1094,7 @@
           emergency = await res.json();
           state.emergency = emergency;
         }
-      } catch (_err) {
-        // Offline fallback
-      }
+      } catch (_err) {}
     }
 
     const data = emergency?.data || {};
@@ -719,26 +1105,26 @@
 
     els.main.innerHTML = `
       <div class="back-bar">
-        <a href="#/" class="back-link">← Alle Anleitungen</a>
+        <a href="#/" class="back-link">${escapeHtml(t.backAllGuides)}</a>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm" id="btn-print-emergency">🖨️ Notfallblatt drucken</button>
+          <button type="button" class="btn btn-sm" id="btn-print-emergency">${escapeHtml(t.printEmergencyBtn)}</button>
           ${
             state.manageMode
-              ? '<a href="#/notfall-bearbeiten" class="btn btn-primary btn-sm">✏️ Notfallkette bearbeiten</a>'
+              ? `<a href="#/notfall-bearbeiten" class="btn btn-primary btn-sm">${escapeHtml(t.editEmergencyBtn)}</a>`
               : ''
           }
         </div>
       </div>
 
       <section class="emergency-hero">
-        <h1>🚨 ${escapeHtml(data.titel || 'Notfallkette & Wichtige Nummern')}</h1>
-        <p>${escapeHtml(data.untertitel || 'Ruhe bewahren – tippe einfach auf eine Nummer, um direkt anzurufen.')}</p>
+        <h1>🚨 ${escapeHtml(data.titel || t.emergencyDefaultTitle)}</h1>
+        <p>${escapeHtml(data.untertitel || t.emergencyDefaultSubtitle)}</p>
       </section>
 
       ${
         notrufe.length > 0
           ? `
-            <h2 class="section-heading">📞 Sofort-Notruf (Bei akuter Gefahr)</h2>
+            <h2 class="section-heading">${escapeHtml(t.emergencyHotlinesHeading)}</h2>
             <div class="hotline-grid">
               ${notrufe
                 .map(
@@ -759,7 +1145,7 @@
       ${
         kontaktkette.length > 0
           ? `
-            <h2 class="section-heading">🔗 Unsere Notfallkette – Wen zuerst anrufen?</h2>
+            <h2 class="section-heading">${escapeHtml(t.emergencyChainHeading)}</h2>
             <div class="chain-list">
               ${kontaktkette
                 .map(
@@ -775,12 +1161,12 @@
                     <div class="chain-actions">
                       ${
                         person.telefon
-                          ? `<a href="${formatTelHref(person.telefon)}" class="btn btn-primary btn-sm">📞 Anrufen</a>`
+                          ? `<a href="${formatTelHref(person.telefon)}" class="btn btn-primary btn-sm">${escapeHtml(t.callBtn)}</a>`
                           : ''
                       }
                       ${
                         person.telefon
-                          ? `<button type="button" class="btn btn-sm" data-copy="${escapeHtml(person.telefon)}">📋 Kopieren</button>`
+                          ? `<button type="button" class="btn btn-sm" data-copy="${escapeHtml(person.telefon)}">${escapeHtml(t.copyBtn)}</button>`
                           : ''
                       }
                     </div>
@@ -796,14 +1182,14 @@
       ${
         szenarien.length > 0
           ? `
-            <h2 class="section-heading">⚡ Was tun wenn …? (Sofort-Checklisten)</h2>
+            <h2 class="section-heading">${escapeHtml(t.emergencyScenariosHeading)}</h2>
             <div class="scenario-grid">
               ${szenarien
                 .map(
                   (sz) => `
                   <article class="scenario-card">
                     <h3><span aria-hidden="true">${escapeHtml(sz.icon || '⚡')}</span> ${escapeHtml(sz.titel)}</h3>
-                    ${sz.ort ? `<div class="scenario-location"><strong>📍 Wo:</strong> ${escapeHtml(sz.ort)}</div>` : ''}
+                    ${sz.ort ? `<div class="scenario-location"><strong>${escapeHtml(t.whereLabel)}</strong> ${escapeHtml(sz.ort)}</div>` : ''}
                     ${
                       Array.isArray(sz.schritte) && sz.schritte.length > 0
                         ? `<ol class="scenario-steps">${sz.schritte.map((st) => `<li>${escapeHtml(st)}</li>`).join('')}</ol>`
@@ -812,7 +1198,7 @@
                     <div class="scenario-links">
                       ${
                         sz.anleitung_slug
-                          ? `<a href="#/anleitung/${encodeURIComponent(sz.anleitung_slug)}" class="btn btn-primary btn-sm">📘 Ausführliche Anleitung</a>`
+                          ? `<a href="#/anleitung/${encodeURIComponent(sz.anleitung_slug)}" class="btn btn-primary btn-sm">${escapeHtml(t.fullGuideBtn)}</a>`
                           : ''
                       }
                       ${
@@ -833,7 +1219,7 @@
       ${
         hausdaten.length > 0
           ? `
-            <h2 class="section-heading">🏠 Wichtige Hausdaten (für Telefonate / Notruf)</h2>
+            <h2 class="section-heading">${escapeHtml(t.emergencyHouseDataHeading)}</h2>
             <div class="house-data-grid">
               ${hausdaten
                 .map(
@@ -843,7 +1229,7 @@
                       <div class="house-data-label">${escapeHtml(row.bezeichnung)}</div>
                       <div class="house-data-value">${escapeHtml(row.wert)}</div>
                     </div>
-                    <button type="button" class="btn btn-sm" data-copy="${escapeHtml(row.wert)}" title="In Zwischenablage kopieren">📋</button>
+                    <button type="button" class="btn btn-sm" data-copy="${escapeHtml(row.wert)}" title="${escapeHtml(t.copyTitle)}">📋</button>
                   </div>
                 `
                 )
@@ -861,9 +1247,9 @@
         const val = btn.getAttribute('data-copy');
         try {
           await navigator.clipboard.writeText(val);
-          showToast(`Kopiert: ${val}`);
+          showToast(t.copiedToast(val));
         } catch (_e) {
-          showToast('Konnte nicht kopiert werden.', 'error');
+          showToast(t.copyFailedToast, 'error');
         }
       });
     });
@@ -872,12 +1258,13 @@
   // ---- Guide Editor (Markdown + Screenshot Paste/Drop) ----
 
   async function renderGuideEditor(existingSlug) {
+    const t = tr();
     if (state.isOffline) {
       els.main.innerHTML = `
         <div class="empty-state">
-          <h2>Im Offline-Modus nicht bearbeitbar</h2>
-          <p>Sobald wieder eine Verbindung zum Server besteht, kannst du Anleitungen bearbeiten und neue Screenshots hochladen.</p>
-          <a href="#/" class="btn btn-primary" style="margin-top:12px;">← Zurück zur Übersicht</a>
+          <h2>${escapeHtml(t.offlineNoEditTitle)}</h2>
+          <p>${escapeHtml(t.offlineNoEditGuide)}</p>
+          <a href="#/" class="btn btn-primary" style="margin-top:12px;">${escapeHtml(t.backToOverview)}</a>
         </div>
       `;
       return;
@@ -890,95 +1277,95 @@
         if (res.ok) {
           guide = (await res.json()).guide;
         }
-      } catch (_err) {
-        // Handle below
-      }
+      } catch (_err) {}
     }
 
     const isNew = !guide;
     let currentSlug = guide ? guide.slug : '';
     let currentImages = guide ? [...(guide.images || [])] : [];
-
-    const defaultMarkdown = isNew
-      ? `> [!TIPP]\n> Kurzer beruhigender Hinweis vorab.\n\n## 1. Ersten Schritt prüfen\nBeschreibe hier ganz einfach den ersten Schritt.\n\n## 2. Zweiten Schritt ausführen\nHier kannst du per **Strg+V** direkt einen Screenshot einfügen oder ein Bild per Drag & Drop hineinziehen.\n`
-      : guide.rawBody;
+    const defaultMarkdown = isNew ? t.defaultGuideMarkdown : guide.rawBody;
 
     els.main.innerHTML = `
       <div class="back-bar">
-        <a href="${guide ? `#/anleitung/${encodeURIComponent(guide.slug)}` : '#/'}" class="back-link">← Abbrechen</a>
+        <a href="${guide ? `#/anleitung/${encodeURIComponent(guide.slug)}` : '#/'}" class="back-link">${escapeHtml(t.cancelBtn)}</a>
       </div>
 
       <section class="editor-card">
         <div class="editor-header">
-          <h1>${isNew ? 'Neue Anleitung erstellen' : `Anleitung bearbeiten: ${escapeHtml(guide.titel)}`}</h1>
-          <div style="display:flex;gap:8px;">
-            <button type="button" class="btn btn-primary" id="btn-save-guide">💾 Speichern</button>
+          <h1>${escapeHtml(isNew ? t.newGuideHeading : t.editGuideHeading(guide.titel))}</h1>
+          <div style="display:flex;gap:8px;align-items:center;">
+            ${
+              state.config.gitSyncEnabled
+                ? `<span class="git-push-pill ${state.config.gitAutoPush ? 'is-enabled' : ''}">${
+                    state.config.gitAutoPush ? '🔄 ' + escapeHtml(t.gitAutoPushOn) : '💾 ' + escapeHtml(t.gitAutoPushOff)
+                  }</span>`
+                : ''
+            }
+            <button type="button" class="btn btn-primary" id="btn-save-guide">${escapeHtml(t.saveBtn)}</button>
           </div>
         </div>
 
         <div class="form-grid">
           <div class="form-field">
-            <label for="ed-titel">Titel *</label>
-            <input id="ed-titel" class="form-input" type="text" placeholder="z. B. WLAN & Router neu starten" value="${escapeHtml(guide?.titel || '')}" />
+            <label for="ed-titel">${escapeHtml(t.fieldTitle)}</label>
+            <input id="ed-titel" class="form-input" type="text" placeholder="${escapeHtml(t.fieldTitlePlaceholder)}" value="${escapeHtml(guide?.titel || '')}" />
           </div>
 
           <div class="form-field">
-            <label for="ed-kategorie">Kategorie</label>
-            <input id="ed-kategorie" class="form-input" type="text" placeholder="z. B. Technik & WLAN, Haus & Heizung, Küche" value="${escapeHtml(guide?.kategorie || 'Technik & WLAN')}" />
+            <label for="ed-kategorie">${escapeHtml(t.fieldCategory)}</label>
+            <input id="ed-kategorie" class="form-input" type="text" placeholder="${escapeHtml(t.fieldCategoryPlaceholder)}" value="${escapeHtml(guide?.kategorie || t.defaultCategory)}" />
           </div>
 
           <div class="form-field">
-            <label for="ed-icon">Symbol (Emoji)</label>
+            <label for="ed-icon">${escapeHtml(t.fieldIcon)}</label>
             <input id="ed-icon" class="form-input" type="text" placeholder="📶" value="${escapeHtml(guide?.icon || '📘')}" />
           </div>
 
           <div class="form-field">
-            <label for="ed-dauer">Ungefähre Dauer</label>
-            <input id="ed-dauer" class="form-input" type="text" placeholder="z. B. ca. 3 Min." value="${escapeHtml(guide?.dauer || 'ca. 3 Min.')}" />
+            <label for="ed-dauer">${escapeHtml(t.fieldDuration)}</label>
+            <input id="ed-dauer" class="form-input" type="text" placeholder="${escapeHtml(t.fieldDurationPlaceholder)}" value="${escapeHtml(guide?.dauer || '')}" />
           </div>
 
           <div class="form-field full">
-            <label for="ed-kurz">Kurzbeschreibung (erscheint auf der Karte)</label>
-            <input id="ed-kurz" class="form-input" type="text" placeholder="Wann hilft diese Anleitung?" value="${escapeHtml(guide?.kurzbeschreibung || '')}" />
+            <label for="ed-kurz">${escapeHtml(t.fieldSummary)}</label>
+            <input id="ed-kurz" class="form-input" type="text" placeholder="${escapeHtml(t.fieldSummaryPlaceholder)}" value="${escapeHtml(guide?.kurzbeschreibung || '')}" />
           </div>
 
           <div class="form-field">
-            <label for="ed-stichworte">Such-Stichworte (mit Komma trennen)</label>
-            <input id="ed-stichworte" class="form-input" type="text" placeholder="wlan, fritzbox, internet, offline" value="${escapeHtml((guide?.stichworte || []).join(', '))}" />
+            <label for="ed-stichworte">${escapeHtml(t.fieldTags)}</label>
+            <input id="ed-stichworte" class="form-input" type="text" placeholder="${escapeHtml(t.fieldTagsPlaceholder)}" value="${escapeHtml((guide?.stichworte || []).join(', '))}" />
           </div>
 
           <div class="form-field" style="justify-content:flex-end;">
             <label class="form-checkbox-row">
               <input id="ed-notfall" type="checkbox" ${guide?.notfall ? 'checked' : ''} />
-              <span>Als wichtig / Notfall-Anleitung oben anpinnen</span>
+              <span>${escapeHtml(t.fieldPinEmergency)}</span>
             </label>
           </div>
         </div>
 
         <div class="dropzone" id="image-dropzone">
-          <p><strong>📷 Screenshots einfach einfügen:</strong> Bild hier hineinziehen, auswählen oder direkt im Textfeld mit <strong>Strg+V</strong> aus der Zwischenablage einfügen.</p>
+          <p>${t.dropzoneHtml}</p>
           <input type="file" id="image-file-input" accept="image/*" multiple class="hidden" />
-          <button type="button" class="btn btn-sm" id="btn-pick-image">Bild vom Gerät wählen</button>
+          <button type="button" class="btn btn-sm" id="btn-pick-image">${escapeHtml(t.pickImageBtn)}</button>
         </div>
 
         <div id="editor-image-gallery" class="image-gallery"></div>
 
         <div class="editor-tabs">
-          <button type="button" class="mode-btn active" data-ed-tab="write">Schreiben (Markdown)</button>
-          <button type="button" class="mode-btn" data-ed-tab="preview">Vorschau ansehen</button>
+          <button type="button" class="mode-btn active" data-ed-tab="write">${escapeHtml(t.tabWrite)}</button>
+          <button type="button" class="mode-btn" data-ed-tab="preview">${escapeHtml(t.tabPreview)}</button>
         </div>
 
         <div id="ed-write-pane">
           <div class="editor-toolbar">
-            <button type="button" class="btn btn-sm" data-insert="\n\n## Nächster Schritt\nBeschreibe hier, was zu tun ist.\n">+ Schritt</button>
-            <button type="button" class="btn btn-sm" data-insert="\n\n> [!TIPP]\n> Hilfreicher Tipp hier.\n">+ Tipp-Box</button>
-            <button type="button" class="btn btn-sm" data-insert="\n\n> [!WICHTIG]\n> Wichtiger Hinweis hier.\n">+ Wichtig-Box</button>
-            <button type="button" class="btn btn-sm" data-insert="\n\n> [!ACHTUNG]\n> Warnung oder Vorsichtshinweis hier.\n">+ Achtung-Box</button>
+            <button type="button" class="btn btn-sm" data-insert="${escapeHtml(t.insertStepTpl)}">${escapeHtml(t.insertStepBtn)}</button>
+            <button type="button" class="btn btn-sm" data-insert="${escapeHtml(t.insertTipTpl)}">${escapeHtml(t.insertTipBtn)}</button>
+            <button type="button" class="btn btn-sm" data-insert="${escapeHtml(t.insertImportantTpl)}">${escapeHtml(t.insertImportantBtn)}</button>
+            <button type="button" class="btn btn-sm" data-insert="${escapeHtml(t.insertWarningTpl)}">${escapeHtml(t.insertWarningBtn)}</button>
           </div>
-          <textarea id="ed-markdown" class="form-textarea" placeholder="## 1. Erster Schritt&#10;Text …">${escapeHtml(defaultMarkdown)}</textarea>
-          <p style="font-size:0.83rem;color:var(--text-muted);margin:8px 0 0;">
-            Tipp: Jede Überschrift mit <code>## Titel</code> wird automatisch als eigene nummerierte Schritt-Karte zum Abhaken dargestellt.
-          </p>
+          <textarea id="ed-markdown" class="form-textarea" placeholder="${escapeHtml(t.markdownPlaceholder)}">${escapeHtml(defaultMarkdown)}</textarea>
+          <p style="font-size:0.83rem;color:var(--text-muted);margin:8px 0 0;">${t.markdownTipHtml}</p>
         </div>
 
         <div id="ed-preview-pane" class="preview-pane hidden"></div>
@@ -995,7 +1382,7 @@
       if (currentSlug) return currentSlug;
       const derived = slugify(titleInput.value);
       if (!derived) {
-        showToast('Bitte gib zuerst oben einen Titel ein, bevor du Screenshots einfügst.', 'error');
+        showToast(t.titleRequiredForUpload, 'error');
         titleInput.focus();
         return null;
       }
@@ -1026,7 +1413,7 @@
             <div class="image-tile-meta">
               <span class="image-tile-name" title="${escapeHtml(img.name)}">${escapeHtml(img.name)}</span>
               <div class="image-tile-actions">
-                <button type="button" class="btn btn-sm" style="flex:1;padding:4px 6px;font-size:0.76rem;" data-insert-img="${escapeHtml(img.name)}">Einfügen</button>
+                <button type="button" class="btn btn-sm" style="flex:1;padding:4px 6px;font-size:0.76rem;" data-insert-img="${escapeHtml(img.name)}">${escapeHtml(t.insertBtn)}</button>
                 <button type="button" class="btn btn-sm btn-soft-danger" style="padding:4px 7px;font-size:0.76rem;" data-remove-img="${escapeHtml(img.name)}">✕</button>
               </div>
             </div>
@@ -1038,7 +1425,7 @@
       galleryEl.querySelectorAll('[data-insert-img]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const name = btn.getAttribute('data-insert-img');
-          insertAtCursor(`\n\n![Beschreibung](${name})\n`);
+          insertAtCursor(`\n\n![${t.imageAltPlaceholder}](${name})\n`);
         });
       });
 
@@ -1046,17 +1433,17 @@
         btn.addEventListener('click', async () => {
           const name = btn.getAttribute('data-remove-img');
           if (!currentSlug) return;
-          if (!confirm(`Bild „${name}“ wirklich entfernen?`)) return;
+          if (!confirm(t.confirmRemoveImage(name))) return;
           try {
             const res = await fetch(
               `/api/guides/${encodeURIComponent(currentSlug)}/images/${encodeURIComponent(name)}`,
               { method: 'DELETE' }
             );
-            if (!res.ok) throw new Error('Bild konnte nicht gelöscht werden');
+            if (!res.ok) throw new Error(t.imageDeleteFailed);
             const data = await res.json();
             currentImages = data.images || [];
             renderGallery();
-            showToast('Bild entfernt.');
+            showToast(t.imageRemoved);
           } catch (err) {
             showToast(err.message, 'error');
           }
@@ -1079,11 +1466,11 @@
             body: formData,
           });
           const data = await res.json();
-          if (!res.ok) throw new Error(data.error || 'Upload fehlgeschlagen');
+          if (!res.ok) throw new Error(data.error || t.uploadFailed);
           currentImages = data.images || currentImages;
           renderGallery();
           insertAtCursor(`\n\n${data.image.markdown}\n`);
-          showToast(`Screenshot „${data.image.name}“ gespeichert & eingefügt!`);
+          showToast(t.imageUploaded(data.image.name));
         } catch (err) {
           showToast(err.message, 'error');
         }
@@ -1128,7 +1515,6 @@
       }
     });
 
-    // Tabs (Schreiben / Vorschau)
     const writePane = document.getElementById('ed-write-pane');
     const previewPane = document.getElementById('ed-preview-pane');
     document.querySelectorAll('[data-ed-tab]').forEach((btn) => {
@@ -1141,13 +1527,13 @@
         } else {
           writePane.classList.add('hidden');
           previewPane.classList.remove('hidden');
-          previewPane.innerHTML = '<p style="color:var(--text-muted);">Vorschau wird erstellt …</p>';
+          previewPane.innerHTML = `<p style="color:var(--text-muted);">${escapeHtml(t.previewLoading)}</p>`;
           try {
             const res = await fetch('/api/preview', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                slug: currentSlug || slugify(titleInput.value) || 'vorschau',
+                slug: currentSlug || slugify(titleInput.value) || 'preview',
                 markdown: mdTextarea.value,
               }),
             });
@@ -1167,20 +1553,19 @@
                 `
               )
               .join('');
-            previewPane.innerHTML = `${data.introHtml ? `<div class="guide-intro">${data.introHtml}</div>` : ''}${stepsPreview || '<p style="color:var(--text-muted);">Noch keine Schritte vorhanden.</p>'}`;
+            previewPane.innerHTML = `${data.introHtml ? `<div class="guide-intro">${data.introHtml}</div>` : ''}${stepsPreview || `<p style="color:var(--text-muted);">${escapeHtml(t.previewEmpty)}</p>`}`;
             bindLightboxButtons();
           } catch (_err) {
-            previewPane.innerHTML = '<p>Vorschau konnte nicht geladen werden.</p>';
+            previewPane.innerHTML = `<p>${escapeHtml(t.previewError)}</p>`;
           }
         }
       });
     });
 
-    // Save
     document.getElementById('btn-save-guide').addEventListener('click', async () => {
       const titel = titleInput.value.trim();
       if (!titel) {
-        showToast('Bitte gib einen Titel ein.', 'error');
+        showToast(t.titleRequired, 'error');
         titleInput.focus();
         return;
       }
@@ -1189,7 +1574,7 @@
         slug: currentSlug || slugify(titel),
         frontmatter: {
           titel,
-          kategorie: document.getElementById('ed-kategorie').value.trim() || 'Allgemein',
+          kategorie: document.getElementById('ed-kategorie').value.trim() || t.defaultCategory,
           icon: document.getElementById('ed-icon').value.trim() || '📘',
           dauer: document.getElementById('ed-dauer').value.trim(),
           kurzbeschreibung: document.getElementById('ed-kurz').value.trim(),
@@ -1210,8 +1595,8 @@
           body: JSON.stringify(payload),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Speichern fehlgeschlagen');
-        showToast('Anleitung gespeichert!');
+        if (!res.ok) throw new Error(data.error || t.saveFailed);
+        showSaveToast(data.gitPush, 'guide');
         await syncOfflineBundle({ silent: true });
         location.hash = `#/anleitung/${encodeURIComponent(data.guide.slug)}`;
       } catch (err) {
@@ -1223,40 +1608,50 @@
   // ---- Emergency Chain Editor (YAML) ----
 
   async function renderEmergencyEditor() {
+    const t = tr();
     if (state.isOffline) {
       els.main.innerHTML = `
         <div class="empty-state">
-          <h2>Im Offline-Modus nicht bearbeitbar</h2>
-          <p>Bitte verbinde dich mit dem Server, um die Notfallkette zu ändern.</p>
-          <a href="#/notfall" class="btn btn-primary" style="margin-top:12px;">← Zurück zur Notfallkette</a>
+          <h2>${escapeHtml(t.offlineNoEditTitle)}</h2>
+          <p>${escapeHtml(t.offlineNoEditEmergency)}</p>
+          <a href="#/notfall" class="btn btn-primary" style="margin-top:12px;">${escapeHtml(t.backToEmergency)}</a>
         </div>
       `;
       return;
     }
 
     let rawYaml = state.emergency?.rawYaml || '';
+    let fileName = state.emergency?.fileName || (state.config.lang === 'de' ? 'notfallkette.yaml' : 'emergency.yaml');
     try {
       const res = await fetch('/api/emergency', { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         rawYaml = data.rawYaml || '';
+        if (data.fileName) fileName = data.fileName;
       }
-    } catch (_err) {
-      // Fallback
-    }
+    } catch (_err) {}
 
     els.main.innerHTML = `
       <div class="back-bar">
-        <a href="#/notfall" class="back-link">← Zurück zur Notfallkette</a>
+        <a href="#/notfall" class="back-link">${escapeHtml(t.backToEmergency)}</a>
       </div>
 
       <section class="editor-card">
         <div class="editor-header">
-          <h1>Notfallkette bearbeiten (notfallkette.yaml)</h1>
-          <button type="button" class="btn btn-primary" id="btn-save-emergency">💾 Speichern</button>
+          <h1>${escapeHtml(t.emergencyEditHeading(fileName))}</h1>
+          <div style="display:flex;gap:8px;align-items:center;">
+            ${
+              state.config.gitSyncEnabled
+                ? `<span class="git-push-pill ${state.config.gitAutoPush ? 'is-enabled' : ''}">${
+                    state.config.gitAutoPush ? '🔄 ' + escapeHtml(t.gitAutoPushOn) : '💾 ' + escapeHtml(t.gitAutoPushOff)
+                  }</span>`
+                : ''
+            }
+            <button type="button" class="btn btn-primary" id="btn-save-emergency">${escapeHtml(t.saveBtn)}</button>
+          </div>
         </div>
         <p style="margin-top:0;color:var(--text-secondary);font-size:0.93rem;">
-          Änderungen werden direkt in <code>content/notfallkette.yaml</code> gespeichert und beim nächsten Öffnen automatisch offline synchronisiert.
+          ${t.emergencyEditDesc(escapeHtml(fileName))}
         </p>
         <textarea id="ed-emergency-yaml" class="form-textarea" style="min-height:460px;">${escapeHtml(rawYaml)}</textarea>
       </section>
@@ -1271,9 +1666,9 @@
           body: JSON.stringify({ rawYaml: nextYaml }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Speichern fehlgeschlagen');
+        if (!res.ok) throw new Error(data.error || t.saveFailed);
         state.emergency = data;
-        showToast('Notfallkette gespeichert!');
+        showSaveToast(data.gitPush, 'emergency');
         await syncOfflineBundle({ silent: true });
         location.hash = '#/notfall';
       } catch (err) {
@@ -1296,17 +1691,17 @@
       return;
     }
 
-    if (rawHash === '/notfall') {
+    if (rawHash === '/notfall' || rawHash === '/emergency') {
       await renderEmergency();
       return;
     }
 
-    if (rawHash === '/notfall-bearbeiten') {
+    if (rawHash === '/notfall-bearbeiten' || rawHash === '/emergency-edit') {
       await renderEmergencyEditor();
       return;
     }
 
-    if (rawHash === '/bearbeiten') {
+    if (rawHash === '/bearbeiten' || rawHash === '/edit') {
       await renderGuideEditor(null);
       return;
     }
@@ -1317,8 +1712,20 @@
       return;
     }
 
+    if (rawHash.startsWith('/edit/')) {
+      const slug = decodeURIComponent(rawHash.slice('/edit/'.length));
+      await renderGuideEditor(slug);
+      return;
+    }
+
     if (rawHash.startsWith('/anleitung/')) {
       const slug = decodeURIComponent(rawHash.slice('/anleitung/'.length));
+      await renderGuideDetail(slug);
+      return;
+    }
+
+    if (rawHash.startsWith('/guide/')) {
+      const slug = decodeURIComponent(rawHash.slice('/guide/'.length));
       await renderGuideDetail(slug);
       return;
     }
@@ -1327,6 +1734,22 @@
   }
 
   // ---- Global Listeners & Bootstrap ----
+
+  if (els.btnToggleTheme) {
+    els.btnToggleTheme.addEventListener('click', () => {
+      applyTheme(getActiveTheme() === 'dark' ? 'light' : 'dark', true);
+    });
+  }
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onSystemThemeChange = (e) => {
+      if (!localStorage.getItem(STORAGE_THEME_KEY)) {
+        applyTheme(e.matches ? 'dark' : 'light', false);
+      }
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onSystemThemeChange);
+  }
 
   els.btnToggleManage.addEventListener('click', () => {
     state.manageMode = !state.manageMode;
@@ -1368,11 +1791,17 @@
     updateOfflineUI();
   });
 
-  // Wenn man zum offenen Tab zurückwechselt, im Hintergrund kurz auf neue Anleitungen prüfen (max. alle 10s)
   let lastVisibilitySync = 0;
   document.addEventListener('visibilitychange', async () => {
     if (document.visibilityState !== 'visible') return;
-    if (state.currentRoute.startsWith('/bearbeiten') || state.currentRoute === '/notfall-bearbeiten') return;
+    if (
+      state.currentRoute.startsWith('/bearbeiten') ||
+      state.currentRoute.startsWith('/edit') ||
+      state.currentRoute === '/notfall-bearbeiten' ||
+      state.currentRoute === '/emergency-edit'
+    ) {
+      return;
+    }
     const now = Date.now();
     if (now - lastVisibilitySync < 10000) return;
     lastVisibilitySync = now;
@@ -1383,17 +1812,14 @@
   });
 
   async function init() {
-    updateManageButton();
     registerServiceWorker();
 
-    // Sofort aus lokalem Cache rendern, falls vorhanden (0 ms Wartezeit & sofort offline-fähig!)
     const hadCache = loadBundleFromLocalStorage();
-    updateOfflineUI();
+    applyConfigChrome();
     if (hadCache) {
       await renderRoute();
     }
 
-    // Im Hintergrund (oder beim ersten Besuch) frisches Komplettpaket inkl. aller Bilder laden
     await syncOfflineBundle({ silent: true });
     await renderRoute();
   }

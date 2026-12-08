@@ -10,6 +10,8 @@ const GIT_TOKEN = (process.env.GIT_TOKEN || '').trim();
 const GIT_SYNC_DIR = path.resolve(process.env.GIT_SYNC_DIR || path.join(__dirname, '..', 'repo-sync'));
 const GIT_CONTENT_SUBPATH = (process.env.GIT_CONTENT_SUBPATH || 'content').trim();
 const GIT_AUTO_PUSH = process.env.GIT_AUTO_PUSH === 'true';
+const GIT_AUTHOR_NAME = (process.env.GIT_AUTHOR_NAME || 'Hausbuch Web').trim();
+const GIT_AUTHOR_EMAIL = (process.env.GIT_AUTHOR_EMAIL || 'hausbuch@local').trim();
 const WEBHOOK_SECRET = (process.env.WEBHOOK_SECRET || '').trim();
 
 let syncInFlight = null;
@@ -158,39 +160,46 @@ async function syncFromGit() {
 
 async function commitAndPushIfEnabled(message) {
   if (!isGitSyncEnabled() || !GIT_AUTO_PUSH) {
-    return { pushed: false };
+    return { enabled: GIT_AUTO_PUSH, pushed: false };
   }
   const gitDirMarker = path.join(GIT_SYNC_DIR, '.git');
   if (!fs.existsSync(gitDirMarker)) {
-    return { pushed: false };
+    return { enabled: true, pushed: false, error: 'Git repository is not initialized yet.' };
   }
 
   try {
-    await runGit(['add', GIT_CONTENT_SUBPATH], GIT_SYNC_DIR);
-    const status = await runGit(['status', '--porcelain'], GIT_SYNC_DIR);
+    await runGit(['add', '-A', GIT_CONTENT_SUBPATH], GIT_SYNC_DIR);
+    const status = await runGit(['status', '--porcelain', '--', GIT_CONTENT_SUBPATH], GIT_SYNC_DIR);
     if (!status) {
-      return { pushed: false, reason: 'Keine Änderungen' };
+      return { enabled: true, pushed: false, reason: 'No changes to commit' };
     }
     await runGit(
       [
         '-c',
-        'user.name=Hausbuch Web',
+        `user.name=${GIT_AUTHOR_NAME}`,
         '-c',
-        'user.email=hausbuch@local',
+        `user.email=${GIT_AUTHOR_EMAIL}`,
         'commit',
         '-m',
-        message || 'Inhalt über Web-Editor aktualisiert',
+        message || 'Update content via Hausbuch web editor',
       ],
       GIT_SYNC_DIR
     );
-    await runGit(['push', 'origin', GIT_BRANCH], GIT_SYNC_DIR);
+    try {
+      await runGit(['push', 'origin', GIT_BRANCH], GIT_SYNC_DIR);
+    } catch (_firstPushErr) {
+      // Retry once after rebasing onto remote in case another commit landed first
+      await runGit(['pull', '--rebase', '--no-recurse-submodules', 'origin', GIT_BRANCH], GIT_SYNC_DIR);
+      await runGit(['push', 'origin', GIT_BRANCH], GIT_SYNC_DIR);
+    }
     const commit = await runGit(['rev-parse', '--short', 'HEAD'], GIT_SYNC_DIR);
     syncState.lastSyncAt = new Date().toISOString();
     syncState.lastCommit = commit;
-    return { pushed: true, commit };
+    syncState.lastError = null;
+    return { enabled: true, pushed: true, commit };
   } catch (err) {
-    console.error('Git Auto-Push fehlgeschlagen:', err.message);
-    return { pushed: false, error: err.message };
+    console.error('Git Auto-Push failed:', err.message);
+    return { enabled: true, pushed: false, error: err.message };
   }
 }
 
@@ -235,7 +244,10 @@ function verifyGiteaSignature(rawBodyBuffer, headers, querySecret) {
 }
 
 function getSyncState() {
-  return { ...syncState };
+  return {
+    ...syncState,
+    autoPush: GIT_AUTO_PUSH,
+  };
 }
 
 module.exports = {
@@ -246,4 +258,5 @@ module.exports = {
   verifyGiteaSignature,
   getSyncState,
   GIT_BRANCH,
+  GIT_AUTO_PUSH,
 };

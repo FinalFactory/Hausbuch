@@ -6,10 +6,11 @@ WORKDIR /app
 
 ENV NODE_ENV=production \
     PORT=3000 \
+    APP_LANG=en \
     CONTENT_DIR=/app/content \
     GIT_SYNC_DIR=/app/repo-sync \
     GIT_CONTENT_SUBPATH=content \
-    TZ=Europe/Berlin
+    TZ=UTC
 
 COPY package.json package-lock.json* ./
 RUN npm ci --omit=dev || npm install --omit=dev

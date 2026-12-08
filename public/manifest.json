@@ -1,12 +1,12 @@
 {
-  "name": "Hausbuch – Anleitungen & Notfallkette",
+  "name": "Hausbuch – Home Guides & Emergency Chain",
   "short_name": "Hausbuch",
-  "description": "Private Schritt-für-Schritt-Anleitungen und Notfallkette für Zuhause – auch offline verfügbar.",
-  "lang": "de",
+  "description": "Calm, offline-ready step-by-step home guides and emergency chain.",
+  "lang": "en",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F7F5F0",
+  "background_color": "#F6F4EF",
   "theme_color": "#1F5C4D",
   "icons": [
     {
